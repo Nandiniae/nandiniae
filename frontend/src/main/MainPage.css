@@ -1,0 +1,9 @@
+.background{
+    size: 100% auto;
+}
+
+button{
+    border-radius: 0;
+    border-color: black;
+    color: gray;
+}
