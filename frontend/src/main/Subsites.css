@@ -30,7 +30,8 @@
 .chest {
   position: relative;
   z-index: 1;
-  width: calc(var(--px) * 176);
+  /* 7 px frame left and right + 18 px per slot; 176 for the usual 9 columns */
+  width: calc(var(--px) * (14 + 18 * var(--columns, 9)));
   /* 9-slice pixel border: black outline, white light edge, grey shadow edge */
   border: calc(var(--px) * 3) solid transparent;
   border-image: url("../assets/gui-panel.svg") 3 fill / calc(var(--px) * 3) stretch;
@@ -50,7 +51,7 @@
 
 .chest__slots {
   display: grid;
-  grid-template-columns: repeat(9, calc(var(--px) * 18));
+  grid-template-columns: repeat(var(--columns, 9), calc(var(--px) * 18));
   grid-auto-rows: calc(var(--px) * 18);
   margin-top: calc(var(--px) * 3);
 }
@@ -69,12 +70,8 @@
   box-shadow:
     inset var(--px) var(--px) 0 var(--mc-slot-dark),
     inset calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--mc-gui-light);
-  cursor: pointer;
 }
 
-.slot[aria-disabled="true"] {
-  cursor: default;
-}
 
 .slot__item {
   display: block;
@@ -111,7 +108,11 @@
   padding: calc(var(--px) * 3) calc(var(--px) * 4) calc(var(--px) * 4);
   white-space: nowrap;
   font-size: calc(var(--px) * 8);
-  color: var(--mc-white);
+  line-height: 1;
+  --tooltip-color: var(--mc-white);
+  color: var(--tooltip-color);
+  /* Minecraft's shadow is the text colour at a quarter brightness */
+  text-shadow: var(--px) var(--px) 0 color-mix(in srgb, var(--tooltip-color) 25%, black);
   background: rgb(16 0 16 / 0.94);
   pointer-events: none;
   /* corners are cut off by one pixel */
@@ -129,6 +130,17 @@
     0 var(--px),
     var(--px) var(--px)
   );
+}
+
+/* keeps an empty tooltip as tall as one with text */
+.tooltip__text {
+  display: block;
+  min-height: 1lh;
+}
+
+.tooltip--italic {
+  font-style: italic;
+  font-synthesis: style;
 }
 
 /* the purple gradient frame just inside the edge */

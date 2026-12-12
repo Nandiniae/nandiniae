@@ -21,6 +21,7 @@ export const splashes = [
     "Läuft auch am Handy!",
     "Keine Diamanten hier!",
     "Seed: 4813317495702285833",
+    "Schau bei konsti.nandiniae.de vorbei!",
 ]
 
 /* An bestimmten Tagen gibt es einen festen Text. */
