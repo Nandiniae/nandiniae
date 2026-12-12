@@ -1,0 +1,146 @@
+.inventory-screen {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+/* Background darkening */
+.inventory-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(16 16 16 / 0.75), rgb(16 16 16 / 0.82));
+  pointer-events: none;
+}
+
+.inventory-screen__world {
+  position: absolute;
+  inset: calc(var(--px) * -8);
+  width: calc(100% + var(--px) * 16);
+  height: calc(100% + var(--px) * 16);
+  object-fit: cover;
+  filter: blur(calc(var(--px) * 1.5));
+  pointer-events: none;
+}
+
+/* ---------- Double chest (176 × 132 GUI px, without the player inventory) ---------- */
+
+.chest {
+  position: relative;
+  z-index: 1;
+  width: calc(var(--px) * 176);
+  /* 9-slice pixel border: black outline, white light edge, grey shadow edge */
+  border: calc(var(--px) * 3) solid transparent;
+  border-image: url("../assets/gui-panel.svg") 3 fill / calc(var(--px) * 3) stretch;
+  /* title sits at (8, 6), first slot at (7, 17) – minus the 3 px border */
+  padding: calc(var(--px) * 3) calc(var(--px) * 4) calc(var(--px) * 4);
+  image-rendering: pixelated;
+}
+
+.chest__title {
+  margin: 0 0 0 calc(var(--px) * 1);
+  height: calc(var(--px) * 8);
+  font-size: calc(var(--px) * 8);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--mc-label);
+}
+
+.chest__slots {
+  display: grid;
+  grid-template-columns: repeat(9, calc(var(--px) * 18));
+  grid-auto-rows: calc(var(--px) * 18);
+  margin-top: calc(var(--px) * 3);
+}
+
+/* ---------- Slot ---------- */
+
+.slot {
+  position: relative;
+  display: block;
+  width: calc(var(--px) * 18);
+  height: calc(var(--px) * 18);
+  padding: var(--px);
+  border: 0;
+  border-radius: 0;
+  background: var(--mc-slot);
+  box-shadow:
+    inset var(--px) var(--px) 0 var(--mc-slot-dark),
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--mc-gui-light);
+  cursor: pointer;
+}
+
+.slot[aria-disabled="true"] {
+  cursor: default;
+}
+
+.slot__item {
+  display: block;
+  width: calc(var(--px) * 16);
+  height: calc(var(--px) * 16);
+}
+
+/* Hover highlight */
+.slot::after {
+  content: "";
+  position: absolute;
+  inset: var(--px);
+  background: rgb(255 255 255 / 0.5);
+  opacity: 0;
+}
+
+.slot:hover::after,
+.slot:focus-visible::after {
+  opacity: 1;
+}
+
+.slot:focus-visible {
+  outline: none;
+}
+
+/* ---------- Tooltip ---------- */
+
+.tooltip {
+  position: fixed;
+  /* 12 GUI px right of and 15 above the cursor */
+  left: calc(var(--x) + var(--px) * 12);
+  top: calc(var(--y) - var(--px) * 15);
+  z-index: 10;
+  padding: calc(var(--px) * 3) calc(var(--px) * 4) calc(var(--px) * 4);
+  white-space: nowrap;
+  font-size: calc(var(--px) * 8);
+  color: var(--mc-white);
+  background: rgb(16 0 16 / 0.94);
+  pointer-events: none;
+  /* corners are cut off by one pixel */
+  clip-path: polygon(
+    var(--px) 0,
+    calc(100% - var(--px)) 0,
+    calc(100% - var(--px)) var(--px),
+    100% var(--px),
+    100% calc(100% - var(--px)),
+    calc(100% - var(--px)) calc(100% - var(--px)),
+    calc(100% - var(--px)) 100%,
+    var(--px) 100%,
+    var(--px) calc(100% - var(--px)),
+    0 calc(100% - var(--px)),
+    0 var(--px),
+    var(--px) var(--px)
+  );
+}
+
+/* the purple gradient frame just inside the edge */
+.tooltip::before {
+  content: "";
+  position: absolute;
+  inset: var(--px);
+  border: var(--px) solid;
+  border-image: linear-gradient(rgb(80 0 255 / 0.31), rgb(40 0 127 / 0.31)) 1;
+}
+
+.tooltip--flipped {
+  left: auto;
+  right: calc(100vw - var(--x) + var(--px) * 12);
+}

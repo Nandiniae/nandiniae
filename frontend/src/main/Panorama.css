@@ -1,0 +1,78 @@
+.panorama {
+  /* Vertical field of view ~85°, like the title screen: distance = (height / 2) / tan(42.5°) */
+  --distance: calc(100svh * 0.5457);
+  /* The cube only has to be big enough not to clip the camera. */
+  --cube: calc(var(--distance) * 2);
+
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  perspective: var(--distance);
+  z-index: 0;
+}
+
+.panorama__camera,
+.panorama__cube {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+/* Moves the cube so the camera is in its centre and tilts the view slightly down. */
+.panorama__camera {
+  transform: translateZ(var(--distance)) rotateX(-10deg);
+}
+
+.panorama__cube {
+  animation: panorama-turn 240s linear infinite;
+}
+
+.panorama__face {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--cube);
+  height: var(--cube);
+  margin: calc(var(--cube) / -2) 0 0 calc(var(--cube) / -2);
+  /* Screenshots with FOV 90 are 16:9 – the centred square is exactly the 90° face. */
+  background-size: cover;
+  background-position: center;
+  backface-visibility: hidden;
+}
+
+@keyframes panorama-turn {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(360deg);
+  }
+}
+
+/* Fallback while there is only one flat screenshot: a slow pan back and forth. */
+.panorama--flat img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 135%;
+  object-fit: cover;
+  animation: panorama-pan 90s ease-in-out infinite alternate;
+}
+
+@keyframes panorama-pan {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-100% * 35 / 135));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panorama__cube,
+  .panorama--flat img {
+    animation: none;
+  }
+}
