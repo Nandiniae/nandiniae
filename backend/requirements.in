@@ -1,0 +1,5 @@
+fastapi
+uvicorn[standard]
+Authlib
+httpx2
+itsdangerous
