@@ -50,6 +50,11 @@ def login_user(request: Request, login: LoginRequest, session: Session = Depends
     return guest
 
 
+@router.post("/logout", status_code=204)
+def logout(request: Request):
+    request.session.clear()
+
+
 # ---- GitHub Admin Auth ----
 
 

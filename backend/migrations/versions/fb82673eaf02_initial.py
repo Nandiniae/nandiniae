@@ -24,6 +24,9 @@ def upgrade() -> None:
     op.create_table('event',
     sa.Column('event_id', sa.Integer(), nullable=False),
     sa.Column('name', sa.String(), nullable=False),
+    sa.Column('starts_at', sa.DateTime(), nullable=False),
+    sa.Column('location', sa.String(), nullable=True),
+    sa.Column('description', sa.Text(), nullable=True),
     sa.PrimaryKeyConstraint('event_id', name=op.f('pk_event'))
     )
     op.create_table('guest',
