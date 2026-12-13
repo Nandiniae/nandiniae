@@ -3,3 +3,5 @@ uvicorn[standard]
 Authlib
 httpx2
 itsdangerous
+SQLAlchemy
+alembic

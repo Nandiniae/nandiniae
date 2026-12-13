@@ -1,8 +1,9 @@
 import os
 import socket
 
-from app.routers.auth import require_admin
 from fastapi import APIRouter, Depends
+
+from app.routers.auth import require_admin
 
 router = APIRouter()
 
@@ -28,7 +29,7 @@ def send_magic_packet(mac: str, broadcast: str, port: int) -> None:
         sock.sendto(packet, (broadcast, port))
 
 
-@router.post("/", dependencies=[Depends(require_admin)])
+@router.post("", dependencies=[Depends(require_admin)])
 def wol():
     send_magic_packet(WOL_MAC, WOL_BROADCAST, WOL_PORT)
     return {"status": "sent", "mac": WOL_MAC}

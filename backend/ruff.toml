@@ -1,0 +1,12 @@
+line-length = 110
+
+[lint]
+# Ignore specific rules everywhere in the project
+ignore = [
+#    "UP037",  # "" on type
+    "B008",  # Depends in call
+#    "UP045", # | NONE
+#    "UP006", # Lists
+#    "UP035",
+#    "BLE001",
+]

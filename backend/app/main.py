@@ -1,7 +1,8 @@
-from app.config import SESSION_SECRET
-from app.routers import auth, wol
 from fastapi import FastAPI
 from starlette.middleware.sessions import SessionMiddleware
+
+from app.config import SESSION_SECRET
+from app.routers import auth, event, wol
 
 app = FastAPI(
     title="nandiniae.de",
@@ -19,3 +20,4 @@ app.add_middleware(
 
 app.include_router(wol.router, prefix="/api/wol", tags=["wol"])
 app.include_router(auth.router, prefix="/api/auth", tags=["auth"])
+app.include_router(event.router, prefix="/api/event", tags=["events"])
