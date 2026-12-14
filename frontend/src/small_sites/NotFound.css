@@ -1,0 +1,52 @@
+.not-found {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+/* blurred like the world behind an in-game menu */
+.not-found__world {
+  position: absolute;
+  inset: calc(var(--px) * -8);
+  width: calc(100% + var(--px) * 16);
+  height: calc(100% + var(--px) * 16);
+  object-fit: cover;
+  filter: blur(calc(var(--px) * 1.5));
+  pointer-events: none;
+}
+
+/* darkened so the grey reason text stays readable against the bright sky */
+.not-found::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(16 16 16 / 0.5);
+  pointer-events: none;
+}
+
+.not-found__center {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.not-found__title {
+  margin: 0;
+  font-size: calc(var(--px) * 64 / 7);
+  font-weight: 400;
+}
+
+/* grey reason text, like the game's disconnect screen */
+.not-found__reason {
+  margin: calc(var(--px) * 9) 0 calc(var(--px) * 12);
+  max-width: calc(var(--px) * 200);
+  color: #a0a0a0;
+  text-shadow: var(--px) var(--px) 0 #282828;
+  line-height: 1.25;
+  text-wrap: balance;
+}

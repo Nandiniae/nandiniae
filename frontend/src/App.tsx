@@ -1,7 +1,8 @@
-import { Link, Route, Routes } from 'react-router';
+import { Route, Routes } from 'react-router';
 import { LogoutButton } from './auth/LogoutButton';
 import MainPage from './main/MainPage';
 import Subsites from './main/Subsites';
+import NotFound from './small_sites/NotFound';
 import WOL from './small_sites/WOL';
 
 function App() {
@@ -12,15 +13,7 @@ function App() {
         <Route path="/" element={<MainPage />} />
         <Route path="subsites" element={<Subsites />} />
         <Route path="wol" element={<WOL />} />
-        <Route path="*"
-          element={
-            <div className="panel">
-              <h1>404</h1>
-              <h2>Page not found</h2>
-              <p>That page doesn't exist. <Link to="/">Go to the start page</Link>.</p>
-            </div>
-          }
-        />
+        <Route path="*" element={<NotFound />} />
       </Routes>
       <LogoutButton />
     </>
