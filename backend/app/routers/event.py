@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Response
-from pydantic import AwareDatetime, BaseModel, Field, model_validator
+from pydantic import AwareDatetime, BaseModel, Field, StringConstraints, model_validator
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -15,6 +15,10 @@ from app.routers.auth import CurrentUser, hash_passphrase, require_admin, requir
 router = APIRouter()
 
 FreeText = Annotated[str, Field(max_length=2000)]
+# Namen ohne Leerzeichen am Rand und nie leer
+Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+# Passphrasen bleiben unverändert (der Login vergleicht exakt), dürfen aber nicht leer sein
+Passphrase = Annotated[str, Field(min_length=16)]
 
 
 class GuestResponse(BaseModel):
@@ -61,8 +65,8 @@ class GuestEventResponse(BaseModel):
 
 
 class GuestRequest(BaseModel):
-    name: str
-    passphrase: str
+    name: Name
+    passphrase: Passphrase
 
 
 class InvitationRequest(BaseModel):
@@ -73,7 +77,7 @@ class InvitationRequest(BaseModel):
 
 
 class EventRequest(BaseModel):
-    name: str
+    name: Name
     starts_at: AwareDatetime
     location: str | None = None
     description: str | None = None
@@ -91,7 +95,7 @@ class InvitationUpdateRequest(BaseModel):
 class EventUpdateRequest(BaseModel):
     """Nur mitgeschickte Felder werden geändert; location und description lassen sich mit null leeren."""
 
-    name: str | None = None
+    name: Name | None = None
     starts_at: AwareDatetime | None = None
     location: str | None = None
     description: str | None = None
@@ -105,8 +109,8 @@ class EventUpdateRequest(BaseModel):
 
 
 class GuestUpdateRequest(BaseModel):
-    name: str | None = None
-    passphrase: str | None = None
+    name: Name | None = None
+    passphrase: Passphrase | None = None
 
 
 INVITATION_FIELDS = {"reply", "dietary_prefs", "free_text"}

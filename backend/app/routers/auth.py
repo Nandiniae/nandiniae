@@ -1,6 +1,7 @@
 import hashlib
 from dataclasses import dataclass
 
+import httpx2
 from authlib.integrations.starlette_client import OAuthError
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import RedirectResponse
@@ -72,9 +73,17 @@ async def auth_callback(request: Request):
         # z. B. "access_denied" (auf GitHub abgebrochen) oder "mismatching_state" (Session-Cookie fehlt)
         request.session.pop("uri", None)
         raise HTTPException(status_code=401, detail=f"GitHub login failed: {e.error}") from e
-    resp = await oauth.github.get("user", token=token)
-    resp.raise_for_status()
-    if resp.json()["id"] != ADMIN_GITHUB_ID:
+    except httpx2.HTTPError as e:
+        # GitHub nicht erreichbar
+        raise HTTPException(status_code=502, detail="GitHub is not reachable") from e
+    try:
+        resp = await oauth.github.get("user", token=token)
+        resp.raise_for_status()
+        github_id = resp.json()["id"]
+    except (httpx2.HTTPError, ValueError, KeyError) as e:
+        # Netzwerkfehler, Fehlerstatus oder unerwartete Antwort von der GitHub-API
+        raise HTTPException(status_code=502, detail="GitHub API request failed") from e
+    if github_id != ADMIN_GITHUB_ID:
         raise HTTPException(status_code=403)
     uri = request.session.get("uri", "/")
     request.session.clear()
@@ -114,7 +123,12 @@ def require_user(request: Request, session: Session = Depends(get_session)) -> C
         return CurrentUser(is_admin=True)
     if user is None or user.get("origin") != "local" or user.get("role") != "guest":
         raise HTTPException(status_code=401)
-    guest = session.get(Guest, user.get("id"))
+    guest_id = user.get("id")
+    # bool ist in Python ein int, soll hier aber nicht als ID durchgehen
+    if not isinstance(guest_id, int) or isinstance(guest_id, bool):
+        request.session.clear()
+        raise HTTPException(status_code=401)
+    guest = session.get(Guest, guest_id)
     # Gast gelöscht oder session_version hochgezählt -> alte Session ist ungültig
     if guest is None or guest.session_version != user.get("session_version"):
         request.session.clear()
