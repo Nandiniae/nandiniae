@@ -1,5 +1,5 @@
 import "./Panorama.css"
-import background from "../assets/background.webp"
+import background from "../assets/backgrounds/winter.webp"
 
 /*
  * Rotating title-screen panorama: the camera sits

@@ -81,3 +81,46 @@ button {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* ---------- Button (200 × 20 GUI px texture) ---------- */
+
+.mc-button {
+  width: calc(var(--px) * 200);
+  max-width: calc(100vw - var(--px) * 8);
+  height: calc(var(--px) * 20);
+  padding: 0 calc(var(--px) * 4) var(--px);
+  border: 0;
+  border-radius: 0;
+  /* one GUI pixel taller than the default 7 px glyphs (× 8/7) */
+  font-size: calc(var(--px) * 64 / 7);
+  color: var(--mc-white);
+  cursor: pointer;
+  background: url("./assets/button.png") 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+/* Hover/focus only turns the outline white (inset shadow paints over the texture). */
+.mc-button:hover:not(:disabled),
+.mc-button:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 var(--px) #fff;
+}
+
+.mc-button:disabled {
+  cursor: default;
+  color: #a0a0a0;
+  text-shadow: none;
+  background-image: url("./assets/button_disabled.png");
+}
+
+/* ---------- Message box (black, grey 1 px frame) ---------- */
+
+.mc-message {
+  margin: 0;
+  padding: calc(var(--px) * 12) calc(var(--px) * 12);
+  border: var(--px) solid #a0a0a0;
+  background: #000;
+  font-size: calc(var(--px) * 64 / 7);
+  line-height: 1;
+  white-space: nowrap;
+}

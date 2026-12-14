@@ -73,7 +73,6 @@
 /* ---------- Buttons ---------- */
 
 /* white text on this page: one GUI pixel taller than the default 7 px glyphs (× 8/7) */
-.mc-button,
 .title-screen__footer {
   font-size: calc(var(--px) * 64 / 7);
 }
@@ -83,36 +82,6 @@
   flex-direction: column;
   gap: calc(var(--px) * 4);
   margin-top: max(calc(var(--px) * 16), calc(25svh + var(--px) * 48 - var(--px) * 30 - var(--px) * 47));
-}
-
-/*
- * Vanilla button: 1 px outline, 1 px light edge top and left,
- * 1 px darker edge right, 2 px shadow at the bottom.
- * Hover/focus only turns the outline white.
- */
-.mc-button {
-  width: calc(var(--px) * 200);
-  max-width: calc(100vw - var(--px) * 8);
-  height: calc(var(--px) * 20);
-  padding: 0 calc(var(--px) * 4) var(--px);
-  border: var(--px) solid #000;
-  border-radius: 0;
-  color: var(--mc-white);
-  cursor: pointer;
-  background-color: #707070;
-  background-image: url("../assets/button-noise.png");
-  background-size: calc(var(--px) * 16) calc(var(--px) * 16);
-  image-rendering: pixelated;
-  box-shadow:
-    inset var(--px) var(--px) 0 #a9a9a9,
-    inset calc(var(--px) * -1) 0 0 #646464,
-    inset 0 calc(var(--px) * -2) 0 #585858;
-}
-
-.mc-button:hover,
-.mc-button:focus-visible {
-  outline: none;
-  border-color: #fff;
 }
 
 /* ---------- Footer ---------- */

@@ -1,0 +1,57 @@
+.wol-screen {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+/* blurred like the world behind an in-game menu */
+.wol-screen__world {
+  position: absolute;
+  inset: calc(var(--px) * -8);
+  width: calc(100% + var(--px) * 16);
+  height: calc(100% + var(--px) * 16);
+  object-fit: cover;
+  filter: blur(calc(var(--px) * 1.5));
+  pointer-events: none;
+}
+
+.wol-screen__center {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--px) * 6);
+}
+
+.wol-screen__error {
+  margin: 0;
+  max-width: calc(var(--px) * 200);
+  text-align: center;
+  line-height: 1.25;
+  color: #ff5555;
+  text-shadow: var(--px) var(--px) 0 #3f1515;
+}
+
+/* book "page backward" arrow, native 23 × 13 GUI px; the highlighted texture on hover/focus */
+.wol-screen__back {
+  position: fixed;
+  left: calc(var(--px) * 6);
+  bottom: calc(var(--px) * 6);
+  z-index: 1;
+  width: calc(var(--px) * 23);
+  height: calc(var(--px) * 13);
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  background: url("../assets/page_backward.png") 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+.wol-screen__back:hover,
+.wol-screen__back:focus-visible {
+  outline: none;
+  background-image: url("../assets/page_backward_highlighted.png");
+}

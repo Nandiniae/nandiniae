@@ -1,7 +1,7 @@
 import "./Subsites.css"
 import { useEffect, useState, type CSSProperties, type FocusEvent, type MouseEvent } from "react"
 import { useNavigate } from "react-router"
-import background from "../assets/background.webp"
+import background from "../assets/backgrounds/winter.webp"
 import { chestSlots, columns, rows, type ChestItem } from "./chestItems"
 
 type Tooltip = { item: ChestItem; x: number; y: number }

@@ -75,4 +75,9 @@
   .panorama--flat img {
     animation: none;
   }
+
+  /* stand still facing nether portal */
+  .panorama__cube {
+    transform: rotateY(260deg);
+  }
 }

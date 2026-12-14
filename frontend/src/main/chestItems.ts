@@ -4,10 +4,10 @@
  * name: Tooltip-Text, "" = leerer Tooltip, weglassen = kein Tooltip.
  * Spätere Einträge überschreiben frühere im selben Slot.
  */
-import back from "../assets/back.png"
-import bell from "../assets/bell.png"
-import cake from "../assets/cake.png"
-import purple from "../assets/purple.png"
+import back from "../assets/items/back.png"
+import bell from "../assets/items/bell.png"
+import cake from "../assets/items/cake.png"
+import purple from "../assets/items/purple.png"
 
 export const rows = 5
 export const columns = 9
@@ -57,7 +57,7 @@ const placed: Placed[] = [
     ...fillColumn(1, purplePane),
     ...fillColumn(columns, purplePane),
     { icon: bell, link: "wol", name: "Wake on Lan", row: 3, column: 4 },
-    { icon: cake, link: "birthday-2026", name: "Geburtstag 2026", row: 3, column: 6 },
+    { icon: cake, link: "birthday-2026", name: "Geburtstag 2026", color: mcColor.darkPurple, row: 3, column: 6 },
     { icon: back, link: "/", name: "Zurück", color: mcColor.darkRed, row: rows, column: 1 },
 ]
 

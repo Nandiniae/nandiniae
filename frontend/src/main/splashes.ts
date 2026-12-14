@@ -21,7 +21,7 @@ export const splashes = [
     "Läuft auch am Handy!",
     "Keine Diamanten hier!",
     "Seed: 4813317495702285833",
-    "Schau bei konsti.nandiniae.de vorbei!",
+    // "Probier auch konsti.nandiniae.de!",
 ]
 
 /* An bestimmten Tagen gibt es einen festen Text. */
@@ -29,7 +29,6 @@ const specialDays: Record<string, string> = {
     "1-17": "Alles Gute, Lilly!",
     "12-24": "Frohe Weihnachten!",
     "12-25": "Frohe Weihnachten!",
-    "12-26": "Frohe Weihnachten!",
     "1-1": "Frohes neues Jahr!",
     "10-31": "Buh!",
 }
