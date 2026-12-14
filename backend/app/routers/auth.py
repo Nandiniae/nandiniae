@@ -1,5 +1,6 @@
 import hashlib
 from dataclasses import dataclass
+from typing import Literal
 
 import httpx2
 from authlib.integrations.starlette_client import OAuthError
@@ -117,20 +118,43 @@ class CurrentUser:
     guest: Guest | None = None
 
 
-def require_user(request: Request, session: Session = Depends(get_session)) -> CurrentUser:
+def get_current_user(request: Request, session: Session = Depends(get_session)) -> CurrentUser | None:
+    """Wer eingeloggt ist, oder None. Ungültige Gast-Sessions werden dabei gelöscht."""
     user = request.session.get("user")
     if _is_admin(user):
         return CurrentUser(is_admin=True)
     if user is None or user.get("origin") != "local" or user.get("role") != "guest":
-        raise HTTPException(status_code=401)
+        return None
     guest_id = user.get("id")
     # bool ist in Python ein int, soll hier aber nicht als ID durchgehen
     if not isinstance(guest_id, int) or isinstance(guest_id, bool):
         request.session.clear()
-        raise HTTPException(status_code=401)
+        return None
     guest = session.get(Guest, guest_id)
     # Gast gelöscht oder session_version hochgezählt -> alte Session ist ungültig
     if guest is None or guest.session_version != user.get("session_version"):
         request.session.clear()
-        raise HTTPException(status_code=401)
+        return None
     return CurrentUser(is_admin=False, guest=guest)
+
+
+def require_user(user: CurrentUser | None = Depends(get_current_user)) -> CurrentUser:
+    if user is None:
+        raise HTTPException(status_code=401)
+    return user
+
+
+class MeResponse(BaseModel):
+    role: Literal["admin", "guest"]
+    guest_id: int | None = None
+    name: str | None = None
+
+
+@router.get("/me", response_model=MeResponse | None)
+def me(user: CurrentUser | None = Depends(get_current_user)):
+    """Aktuell eingeloggter Nutzer, null wenn niemand eingeloggt ist."""
+    if user is None:
+        return None
+    if user.is_admin:
+        return MeResponse(role="admin")
+    return MeResponse(role="guest", guest_id=user.guest.guest_id, name=user.guest.name)

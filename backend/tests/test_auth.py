@@ -422,3 +422,38 @@ def test_callback_replaces_guest_session(login_guest, make_guest, github):
 
     assert client.get(ADMIN_ONLY).status_code == 200
     assert client.get(MINE).json() == []  # Admin hat keine eigenen Einladungen
+
+
+# ---------- /me ----------
+
+ME = "/api/auth/me"
+
+
+def test_me_anonymous_is_null(client):
+    resp = client.get(ME)
+    assert resp.status_code == 200
+    assert resp.json() is None
+
+
+def test_me_guest(login_guest, make_guest):
+    guest = make_guest("Anna")
+    assert login_guest("anna").get(ME).json() == {"role": "guest", "guest_id": guest.guest_id, "name": "Anna"}
+
+
+def test_me_admin(admin):
+    assert admin.get(ME).json() == {"role": "admin", "guest_id": None, "name": None}
+
+
+def test_me_after_logout_is_null(admin):
+    admin.post("/api/auth/logout")
+    assert admin.get(ME).json() is None
+
+
+def test_me_deleted_guest_is_null(login_guest, make_guest, db):
+    guest = make_guest("Anna")
+    client = login_guest("anna")
+    db.delete(guest)
+    db.commit()
+
+    assert client.get(ME).json() is None
+    assert client.get(MINE).status_code == 401

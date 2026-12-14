@@ -23,6 +23,8 @@ export * from './invitationUpdateRequest';
 export * from './loginGithubParams';
 export * from './loginRequest';
 export * from './loginResponse';
+export * from './meResponse';
+export * from './meResponseRole';
 export * from './reply';
 export * from './validationError';
 export * from './validationErrorCtx';

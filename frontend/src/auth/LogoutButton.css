@@ -1,0 +1,6 @@
+.logout-button {
+  position: fixed;
+  right: calc(var(--px) * 4);
+  bottom: calc(var(--px) * 4);
+  z-index: 5;
+}

@@ -9,7 +9,7 @@ export type DietaryPrefs = typeof DietaryPrefs[keyof typeof DietaryPrefs];
 
 
 export const DietaryPrefs = {
-  OMNI: 0,
-  VEGI: 1,
+  OMNIVORE: 0,
+  VEGETARIAN: 1,
   VEGAN: 2,
 } as const;

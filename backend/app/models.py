@@ -7,13 +7,23 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database import Base
 
 
-class Reply(IntEnum):
+class NamedIntEnum(IntEnum):
+    """IntEnum, dessen Membernamen als x-enum-varnames in der OpenAPI-Spec landen (orval baut daraus die TS-Namen)."""
+
+    @classmethod
+    def __get_pydantic_json_schema__(cls, core_schema, handler):
+        json_schema = handler.resolve_ref_schema(handler(core_schema))
+        json_schema["x-enum-varnames"] = [member.name for member in cls]
+        return json_schema
+
+
+class Reply(NamedIntEnum):
     DECLINED = -1
     MAYBE = 0
     ACCEPTED = 1
 
 
-class DietaryPrefs(IntEnum):
+class DietaryPrefs(NamedIntEnum):
     OMNIVORE = 0
     VEGETARIAN = 1
     VEGAN = 2

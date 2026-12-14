@@ -139,6 +139,36 @@
         }
       }
     },
+    "/api/auth/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Me",
+        "description": "Aktuell eingeloggter Nutzer, null wenn niemand eingeloggt ist.",
+        "operationId": "me",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/MeResponse"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Me"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/event/list": {
       "get": {
         "tags": [
@@ -728,7 +758,12 @@
           1,
           2
         ],
-        "title": "DietaryPrefs"
+        "title": "DietaryPrefs",
+        "x-enum-varnames": [
+          "OMNIVORE",
+          "VEGETARIAN",
+          "VEGAN"
+        ]
       },
       "EventRequest": {
         "properties": {
@@ -1231,6 +1266,45 @@
         ],
         "title": "LoginResponse"
       },
+      "MeResponse": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "guest"
+            ],
+            "title": "Role"
+          },
+          "guest_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guest Id"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "title": "MeResponse"
+      },
       "Reply": {
         "type": "integer",
         "enum": [
@@ -1238,7 +1312,12 @@
           0,
           1
         ],
-        "title": "Reply"
+        "title": "Reply",
+        "x-enum-varnames": [
+          "DECLINED",
+          "MAYBE",
+          "ACCEPTED"
+        ]
       },
       "ValidationError": {
         "properties": {

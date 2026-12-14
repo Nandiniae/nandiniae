@@ -9,7 +9,7 @@ export type Reply = typeof Reply[keyof typeof Reply];
 
 
 export const Reply = {
-  NO: -1,
-  MABY: 0,
-  YES: 1,
+  DECLINED: -1,
+  MAYBE: 0,
+  ACCEPTED: 1,
 } as const;

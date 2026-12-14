@@ -60,9 +60,9 @@ ADMIN_ROUTES = [
     ("POST", "", {"name": "X", "starts_at": "2030-01-01T00:00:00Z"}),
     ("POST", "/1/invitations", [{"guest": 3}]),
     ("GET", "/guest/list", None),
-    ("POST", "/guest", {"name": "X", "passphrase": "x"}),
+    ("POST", "/guest", {"name": "X", "passphrase": "x" * 16}),
     ("DELETE", "/invitation/1", None),
-    ("PATCH", "/guest/1", {"name": "X", "passphrase": "neu"}),
+    ("PATCH", "/guest/1", {"name": "X", "passphrase": "neue-passphrase-1"}),
     ("DELETE", "/guest/1", None),
     ("PATCH", "/1", {"name": "X"}),
     ("DELETE", "/1", None),
@@ -245,7 +245,7 @@ def test_create_event_with_all_fields_and_invitations(admin, make_guest, db, log
             description="Grillen",
             invitations=[
                 {"guest": existing.guest_id, "reply": Reply.ACCEPTED, "dietary_prefs": DietaryPrefs.VEGAN},
-                {"guest": {"name": "Ben", "passphrase": "ben-geheim"}, "free_text": "bringt Kuchen"},
+                {"guest": {"name": "Ben", "passphrase": "bens-passphrase-1"}, "free_text": "bringt Kuchen"},
             ],
         ),
     )
@@ -261,7 +261,7 @@ def test_create_event_with_all_fields_and_invitations(admin, make_guest, db, log
     assert count(db, Guest) == 2
     assert count(db, Invitation) == 2
     # der neu angelegte Gast kann sich mit seiner Passphrase einloggen
-    assert login_guest("ben-geheim").get(f"{API}/mine").json()[0]["name"] == "Neu"
+    assert login_guest("bens-passphrase-1").get(f"{API}/mine").json()[0]["name"] == "Neu"
 
 
 def test_create_event_invitations_null(admin):
@@ -351,7 +351,7 @@ def test_create_event_unknown_guest_is_404_and_atomic(admin, db, guest_id):
     resp = admin.post(
         API,
         json=new_event_body(
-            invitations=[{"guest": {"name": "Ben", "passphrase": "ben"}}, {"guest": guest_id}]
+            invitations=[{"guest": {"name": "Ben", "passphrase": "bens-passphrase-1"}}, {"guest": guest_id}]
         ),
     )
 
@@ -364,13 +364,16 @@ def test_create_event_unknown_guest_is_404_and_atomic(admin, db, guest_id):
 @pytest.mark.parametrize(
     "invitations",
     [
-        [{"guest": {"name": "Neu", "passphrase": "anna"}}],  # Passphrase gehört schon Anna
-        [{"guest": {"name": "B1", "passphrase": "x"}}, {"guest": {"name": "B2", "passphrase": "x"}}],
+        [{"guest": {"name": "Neu", "passphrase": "annas-passphrase"}}],  # Passphrase gehört schon Anna
+        [
+            {"guest": {"name": "B1", "passphrase": "x" * 16}},
+            {"guest": {"name": "B2", "passphrase": "x" * 16}},
+        ],
         [{"guest": 1}, {"guest": 1}],  # gleicher Gast doppelt
     ],
 )
 def test_create_event_conflicts_are_409_and_atomic(admin, make_guest, db, invitations):
-    make_guest("Anna")
+    make_guest("Anna", "annas-passphrase")
 
     resp = admin.post(API, json=new_event_body(invitations=invitations))
 
@@ -397,7 +400,7 @@ def test_add_invitations(admin, party, db):
         f"{API}/{party.event.event_id}/invitations",
         json=[
             {"guest": party.cem.guest_id, "reply": Reply.MAYBE},
-            {"guest": {"name": "Dora", "passphrase": "dora"}, "free_text": "hi"},
+            {"guest": {"name": "Dora", "passphrase": "doras-passphrase"}, "free_text": "hi"},
         ],
     )
 
@@ -416,7 +419,9 @@ def test_add_invitations_empty_list(admin, party, db):
 
 
 def test_add_invitations_unknown_event_is_404_and_atomic(admin, party, db):
-    resp = admin.post(f"{API}/999/invitations", json=[{"guest": {"name": "Dora", "passphrase": "dora"}}])
+    resp = admin.post(
+        f"{API}/999/invitations", json=[{"guest": {"name": "Dora", "passphrase": "doras-passphrase"}}]
+    )
     assert resp.status_code == 404
     assert resp.json() == {"detail": "Event 999 not found"}
     assert count(db, Guest) == 3
@@ -467,27 +472,30 @@ def test_guest_list_like_filter(admin, make_guest, pattern, expected):
 
 
 def test_create_guest(admin, db, login_guest):
-    resp = admin.post(f"{API}/guest", json={"name": "Anna", "passphrase": "geheim"})
+    resp = admin.post(f"{API}/guest", json={"name": "Anna", "passphrase": "geheime-passphrase"})
 
     assert resp.status_code == 200
     assert set(resp.json()) == {"guest_id", "name"}
     guest = db.get(Guest, resp.json()["guest_id"])
     assert guest.name == "Anna"
     assert guest.session_version == 1
-    assert guest.passphrase_hash != "geheim"
-    login_guest("geheim")
+    assert guest.passphrase_hash != "geheime-passphrase"
+    login_guest("geheime-passphrase")
 
 
 def test_create_guest_duplicate_passphrase_is_409(admin, make_guest, db):
-    make_guest("Anna", "geheim")
-    resp = admin.post(f"{API}/guest", json={"name": "Anna 2", "passphrase": "geheim"})
+    make_guest("Anna", "geheime-passphrase")
+    resp = admin.post(f"{API}/guest", json={"name": "Anna 2", "passphrase": "geheime-passphrase"})
     assert resp.status_code == 409
     assert count(db, Guest) == 1
 
 
 def test_create_guest_same_name_is_allowed(admin, make_guest, db):
-    make_guest("Anna", "eins")
-    assert admin.post(f"{API}/guest", json={"name": "Anna", "passphrase": "zwei"}).status_code == 200
+    make_guest("Anna", "erste-passphrase")
+    assert (
+        admin.post(f"{API}/guest", json={"name": "Anna", "passphrase": "zweite-passphrase"}).status_code
+        == 200
+    )
     assert count(db, Guest) == 2
 
 
@@ -502,6 +510,7 @@ def test_create_guest_same_name_is_allowed(admin, make_guest, db):
         {"name": "", "passphrase": "x"},
         {"name": "   ", "passphrase": "x"},
         {"name": "Anna", "passphrase": ""},
+        {"name": "Anna", "passphrase": "x" * 15},  # Passphrasen brauchen mindestens 16 Zeichen
     ],
 )
 def test_create_guest_validation(admin, db, body):
@@ -649,7 +658,7 @@ def test_rename_guest_keeps_sessions(admin, party, login_guest, db):
 def test_change_passphrase_logs_guest_out(admin, party, login_guest, client, db):
     anna = login_guest("anna")
 
-    resp = admin.patch(f"{API}/guest/{party.anna.guest_id}", json={"passphrase": "neu"})
+    resp = admin.patch(f"{API}/guest/{party.anna.guest_id}", json={"passphrase": "neue-passphrase-1"})
 
     assert resp.status_code == 200
     db.expire_all()
@@ -658,14 +667,17 @@ def test_change_passphrase_logs_guest_out(admin, party, login_guest, client, db)
     assert guest.name == "Anna"
     assert anna.get(f"{API}/mine").status_code == 401
     assert client.post("/api/auth/login/user", json={"passphrase": "anna"}).status_code == 401
-    assert client.post("/api/auth/login/user", json={"passphrase": "neu"}).status_code == 200
+    assert client.post("/api/auth/login/user", json={"passphrase": "neue-passphrase-1"}).status_code == 200
 
 
-def test_change_passphrase_to_taken_one_is_409_and_atomic(admin, party, login_guest, db):
+def test_change_passphrase_to_taken_one_is_409_and_atomic(admin, party, make_guest, login_guest, db):
+    make_guest("Dora", "doras-passphrase")
     anna = login_guest("anna")
     before = _snapshot(db)
 
-    resp = admin.patch(f"{API}/guest/{party.anna.guest_id}", json={"name": "X", "passphrase": "ben"})
+    resp = admin.patch(
+        f"{API}/guest/{party.anna.guest_id}", json={"name": "X", "passphrase": "doras-passphrase"}
+    )
 
     assert resp.status_code == 409
     assert _snapshot(db) == before
@@ -687,7 +699,16 @@ def test_update_guest_missing_is_404(admin):
 
 
 @pytest.mark.parametrize(
-    "body", [{"name": 5}, {"passphrase": ["x"]}, [], {"name": ""}, {"name": " "}, {"passphrase": ""}]
+    "body",
+    [
+        {"name": 5},
+        {"passphrase": ["x"]},
+        [],
+        {"name": ""},
+        {"name": " "},
+        {"passphrase": ""},
+        {"passphrase": "x" * 15},
+    ],
 )
 def test_update_guest_validation(admin, party, db, body):
     before = _snapshot(db)
@@ -859,7 +880,7 @@ def test_delete_event_missing_is_404(admin, party, db):
 
 
 def test_names_are_stripped(admin, party, db):
-    guest = admin.post(f"{API}/guest", json={"name": "  Dora  ", "passphrase": "dora"}).json()
+    guest = admin.post(f"{API}/guest", json={"name": "  Dora  ", "passphrase": "doras-passphrase"}).json()
     event = admin.post(API, json=new_event_body(name="  Brunch ")).json()
     renamed = admin.patch(f"{API}/guest/{party.anna.guest_id}", json={"name": " Anna B. "}).json()
 

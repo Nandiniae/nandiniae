@@ -26,11 +26,15 @@
   gap: calc(var(--px) * 6);
 }
 
-.wol-screen__error {
+.wol-screen__note {
   margin: 0;
   max-width: calc(var(--px) * 200);
   text-align: center;
   line-height: 1.25;
+  text-wrap: balance;
+}
+
+.wol-screen__note--error {
   color: #ff5555;
   text-shadow: var(--px) var(--px) 0 #3f1515;
 }

@@ -17,7 +17,7 @@ router = APIRouter()
 FreeText = Annotated[str, Field(max_length=2000)]
 # Namen ohne Leerzeichen am Rand und nie leer
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
-# Passphrasen bleiben unverändert (der Login vergleicht exakt), dürfen aber nicht leer sein
+# Passphrasen bleiben unverändert (der Login vergleicht exakt) und brauchen mindestens 16 Zeichen
 Passphrase = Annotated[str, Field(min_length=16)]
 
 
