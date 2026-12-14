@@ -1,13 +1,21 @@
 from fastapi import FastAPI
+from fastapi.routing import APIRoute
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.config import SESSION_SECRET
 from app.routers import auth, event, wol
 
+
+def generate_unique_id(route: APIRoute) -> str:
+    return route.name
+
+
 app = FastAPI(
     title="nandiniae.de",
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",
+    version="0.1.0",
+    generate_unique_id_function=generate_unique_id,
 )
 
 app.add_middleware(
