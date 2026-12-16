@@ -1,0 +1,53 @@
+/* "Add Server" screen: title, labelled fields in one 200 px column, buttons stacked below */
+
+.event-editor {
+  display: flex;
+  justify-content: center;
+  overflow-y: auto;
+  padding: calc(var(--px) * 12) calc(var(--px) * 8) calc(var(--px) * 24);
+}
+
+.event-editor .mc-screen__world {
+  position: fixed;
+}
+
+.event-editor__panel {
+  position: relative;
+  z-index: 1;
+  width: min(calc(var(--px) * 200), 100%);
+  margin: auto 0;
+}
+
+.event-editor__title {
+  margin: 0 0 calc(var(--px) * 14);
+  font-size: calc(var(--px) * 8);
+  font-weight: 400;
+  text-align: center;
+}
+
+.event-editor__form {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--px) * 8);
+}
+
+.event-editor__form .mc-field {
+  width: 100%;
+}
+
+.event-editor__hint {
+  margin: calc(var(--px) * 3) 0 0;
+  min-height: calc(var(--px) * 8);
+  overflow-wrap: anywhere;
+}
+
+.event-editor__buttons {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--px) * 4);
+  margin-top: calc(var(--px) * 8);
+}
+
+.event-editor__buttons .mc-button {
+  width: 100%;
+}

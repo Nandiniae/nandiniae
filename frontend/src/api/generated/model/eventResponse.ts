@@ -6,11 +6,17 @@
  */
 import type { InvitationResponse } from './invitationResponse';
 
+/**
+ * Alles über ein Event: für den Admin und die Hosts des Events.
+ */
 export interface EventResponse {
+  view: 'full';
   event_id: number;
   name: string;
   starts_at: string;
-  location?: string | null;
-  description?: string | null;
+  location: string | null;
+  description: string | null;
+  icon_version: number | null;
+  replies_open: boolean;
   invitations: InvitationResponse[];
 }

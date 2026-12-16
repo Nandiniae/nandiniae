@@ -8,10 +8,11 @@ import type { DietaryPrefs } from './dietaryPrefs';
 import type { Reply } from './reply';
 
 /**
- * Nur mitgeschickte Felder werden geändert; explizites null setzt ein Feld zurück.
+ * Nur mitgeschickte Felder werden geändert; explizites null setzt ein Feld zurück (außer is_host).
  */
 export interface InvitationUpdateRequest {
   reply?: Reply | null;
   dietary_prefs?: DietaryPrefs | null;
   free_text?: string | null;
+  is_host?: boolean | null;
 }

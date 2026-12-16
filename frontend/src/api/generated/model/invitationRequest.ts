@@ -13,4 +13,5 @@ export interface InvitationRequest {
   reply?: Reply | null;
   dietary_prefs?: DietaryPrefs | null;
   free_text?: string | null;
+  is_host?: boolean;
 }

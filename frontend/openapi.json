@@ -295,7 +295,7 @@
           "events"
         ],
         "summary": "Add Invitations",
-        "description": "L\u00e4dt mehrere (bestehende oder neue) G\u00e4ste auf einmal zu einem bestehenden Event ein.",
+        "description": "L\u00e4dt mehrere (bestehende oder neue) G\u00e4ste auf einmal ein. Admin und Hosts des Events.",
         "operationId": "add_invitations",
         "parameters": [
           {
@@ -356,6 +356,7 @@
           "events"
         ],
         "summary": "Get Guests",
+        "description": "Alle G\u00e4ste. F\u00fcr den Admin und alle, die irgendwo Host sind (zum Einladen).",
         "operationId": "get_guests",
         "parameters": [
           {
@@ -444,13 +445,90 @@
         }
       }
     },
+    "/api/event/guest/me": {
+      "patch": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Update Me",
+        "description": "G\u00e4ste \u00e4ndern ihren eigenen Namen und ihr Icon.",
+        "operationId": "update_me",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuestSelfUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/event/guest/{guest_id}/icon": {
+      "get": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Get Guest Icon",
+        "operationId": "get_guest_icon",
+        "parameters": [
+          {
+            "name": "guest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Guest Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/event/invitation/{invitation_id}": {
       "patch": {
         "tags": [
           "events"
         ],
         "summary": "Update Invitation",
-        "description": "G\u00e4ste d\u00fcrfen nur ihre eigene Einladung \u00e4ndern, der Admin jede.",
+        "description": "G\u00e4ste \u00e4ndern ihre eigene Einladung, Hosts alle ihres Events, der Admin jede. is_host nur der Admin.",
         "operationId": "update_invitation",
         "parameters": [
           {
@@ -501,6 +579,7 @@
           "events"
         ],
         "summary": "Delete Invitation",
+        "description": "Admin: jede Einladung. Hosts: Einladungen ihres Events, au\u00dfer die anderer Hosts.",
         "operationId": "delete_invitation",
         "parameters": [
           {
@@ -621,6 +700,7 @@
           "events"
         ],
         "summary": "Get Event",
+        "description": "Admin und Hosts bekommen alles (view \"full\"), andere G\u00e4ste ihre Sicht (view \"guest\").",
         "operationId": "get_event",
         "parameters": [
           {
@@ -669,6 +749,7 @@
           "events"
         ],
         "summary": "Update Event",
+        "description": "Admin und Hosts des Events.",
         "operationId": "update_event",
         "parameters": [
           {
@@ -747,6 +828,41 @@
           }
         }
       }
+    },
+    "/api/event/{event_id}/icon": {
+      "get": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Get Event Icon",
+        "operationId": "get_event_icon",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -799,6 +915,18 @@
             ],
             "title": "Description"
           },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Base64 (oder Data-URL) eines PNG/JPEG/WebP/GIF, h\u00f6chstens 256 KiB"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
           "invitations": {
             "anyOf": [
               {
@@ -823,6 +951,12 @@
       },
       "EventResponse": {
         "properties": {
+          "view": {
+            "type": "string",
+            "const": "full",
+            "title": "View",
+            "default": "full"
+          },
           "event_id": {
             "type": "integer",
             "title": "Event Id"
@@ -858,6 +992,21 @@
             ],
             "title": "Description"
           },
+          "icon_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon Version"
+          },
+          "replies_open": {
+            "type": "boolean",
+            "title": "Replies Open"
+          },
           "invitations": {
             "items": {
               "$ref": "#/components/schemas/InvitationResponse"
@@ -868,12 +1017,18 @@
         },
         "type": "object",
         "required": [
+          "view",
           "event_id",
           "name",
           "starts_at",
+          "location",
+          "description",
+          "icon_version",
+          "replies_open",
           "invitations"
         ],
-        "title": "EventResponse"
+        "title": "EventResponse",
+        "description": "Alles \u00fcber ein Event: f\u00fcr den Admin und die Hosts des Events."
       },
       "EventUpdateRequest": {
         "properties": {
@@ -922,14 +1077,32 @@
               }
             ],
             "title": "Description"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Base64 (oder Data-URL) eines PNG/JPEG/WebP/GIF, h\u00f6chstens 256 KiB"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
           }
         },
         "type": "object",
         "title": "EventUpdateRequest",
-        "description": "Nur mitgeschickte Felder werden ge\u00e4ndert; location und description lassen sich mit null leeren."
+        "description": "Nur mitgeschickte Felder werden ge\u00e4ndert; location, description und icon lassen sich mit null leeren."
       },
       "GuestEventResponse": {
         "properties": {
+          "view": {
+            "type": "string",
+            "const": "guest",
+            "title": "View",
+            "default": "guest"
+          },
           "event_id": {
             "type": "integer",
             "title": "Event Id"
@@ -965,6 +1138,17 @@
             ],
             "title": "Description"
           },
+          "icon_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon Version"
+          },
           "replies_open": {
             "type": "boolean",
             "title": "Replies Open"
@@ -982,15 +1166,19 @@
         },
         "type": "object",
         "required": [
+          "view",
           "event_id",
           "name",
           "starts_at",
+          "location",
+          "description",
+          "icon_version",
           "replies_open",
           "invitation",
           "invitations"
         ],
         "title": "GuestEventResponse",
-        "description": "Was ein Gast von einem Event sieht: seine eigene Einladung komplett, von allen anderen nur die Antwort."
+        "description": "Was ein Gast von einem Event sieht: seine eigene Einladung komplett, von allen anderen weniger."
       },
       "GuestInvitationResponse": {
         "properties": {
@@ -1006,14 +1194,32 @@
                 "type": "null"
               }
             ]
+          },
+          "dietary_prefs": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DietaryPrefs"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_host": {
+            "type": "boolean",
+            "title": "Is Host",
+            "default": false
           }
         },
         "type": "object",
         "required": [
-          "guest"
+          "guest",
+          "reply",
+          "dietary_prefs",
+          "is_host"
         ],
         "title": "GuestInvitationResponse",
-        "description": "Was ein Gast von den Einladungen der anderen sieht: Name und Zu-/Absage."
+        "description": "Was ein Gast von den Einladungen der anderen sieht: Name, Icon, Zu-/Absage, Essen und wer Host ist."
       },
       "GuestRequest": {
         "properties": {
@@ -1026,6 +1232,18 @@
             "type": "string",
             "minLength": 16,
             "title": "Passphrase"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Base64 (oder Data-URL) eines PNG/JPEG/WebP/GIF, h\u00f6chstens 256 KiB"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
           }
         },
         "type": "object",
@@ -1044,14 +1262,57 @@
           "name": {
             "type": "string",
             "title": "Name"
+          },
+          "icon_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon Version"
           }
         },
         "type": "object",
         "required": [
           "guest_id",
-          "name"
+          "name",
+          "icon_version"
         ],
         "title": "GuestResponse"
+      },
+      "GuestSelfUpdateRequest": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Base64 (oder Data-URL) eines PNG/JPEG/WebP/GIF, h\u00f6chstens 256 KiB"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          }
+        },
+        "type": "object",
+        "title": "GuestSelfUpdateRequest",
+        "description": "Was G\u00e4ste an sich selbst \u00e4ndern d\u00fcrfen. icon: explizites null entfernt das Icon."
       },
       "GuestUpdateRequest": {
         "properties": {
@@ -1078,10 +1339,23 @@
               }
             ],
             "title": "Passphrase"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Base64 (oder Data-URL) eines PNG/JPEG/WebP/GIF, h\u00f6chstens 256 KiB"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
           }
         },
         "type": "object",
-        "title": "GuestUpdateRequest"
+        "title": "GuestUpdateRequest",
+        "description": "name und passphrase: null \u00e4ndert nichts. icon: explizites null entfernt das Icon."
       },
       "HTTPValidationError": {
         "properties": {
@@ -1140,6 +1414,11 @@
               }
             ],
             "title": "Free Text"
+          },
+          "is_host": {
+            "type": "boolean",
+            "title": "Is Host",
+            "default": false
           }
         },
         "type": "object",
@@ -1187,12 +1466,21 @@
               }
             ],
             "title": "Free Text"
+          },
+          "is_host": {
+            "type": "boolean",
+            "title": "Is Host",
+            "default": false
           }
         },
         "type": "object",
         "required": [
           "invitation_id",
-          "guest"
+          "guest",
+          "reply",
+          "dietary_prefs",
+          "free_text",
+          "is_host"
         ],
         "title": "InvitationResponse"
       },
@@ -1229,11 +1517,22 @@
               }
             ],
             "title": "Free Text"
+          },
+          "is_host": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Host"
           }
         },
         "type": "object",
         "title": "InvitationUpdateRequest",
-        "description": "Nur mitgeschickte Felder werden ge\u00e4ndert; explizites null setzt ein Feld zur\u00fcck."
+        "description": "Nur mitgeschickte Felder werden ge\u00e4ndert; explizites null setzt ein Feld zur\u00fcck (au\u00dfer is_host)."
       },
       "LoginRequest": {
         "properties": {

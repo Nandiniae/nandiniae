@@ -50,12 +50,12 @@
   padding: 0;
   border: 0;
   cursor: pointer;
-  background: url("../assets/page_backward.png") 0 0 / 100% 100% no-repeat;
+  background: url("../assets/icons/page_backward.png") 0 0 / 100% 100% no-repeat;
   image-rendering: pixelated;
 }
 
 .wol-screen__back:hover,
 .wol-screen__back:focus-visible {
   outline: none;
-  background-image: url("../assets/page_backward_highlighted.png");
+  background-image: url("../assets/icons/page_backward_highlighted.png");
 }

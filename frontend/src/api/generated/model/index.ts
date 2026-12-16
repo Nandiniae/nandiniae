@@ -15,6 +15,7 @@ export * from './guestEventResponse';
 export * from './guestInvitationResponse';
 export * from './guestRequest';
 export * from './guestResponse';
+export * from './guestSelfUpdateRequest';
 export * from './guestUpdateRequest';
 export * from './hTTPValidationError';
 export * from './invitationRequest';

@@ -5,7 +5,11 @@
  * OpenAPI spec version: 0.1.0
  */
 
+/**
+ * name und passphrase: null ändert nichts. icon: explizites null entfernt das Icon.
+ */
 export interface GuestUpdateRequest {
   name?: string | null;
   passphrase?: string | null;
+  icon?: string | null;
 }

@@ -10,4 +10,5 @@ export interface GuestRequest {
   name: string;
   /** @minLength 16 */
   passphrase: string;
+  icon?: string | null;
 }

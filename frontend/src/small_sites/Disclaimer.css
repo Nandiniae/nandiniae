@@ -1,0 +1,69 @@
+/* same build as the 404 screen: blurred world, title, grey text, one button */
+
+.disclaimer {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.disclaimer__world {
+  position: absolute;
+  inset: calc(var(--px) * -8);
+  width: calc(100% + var(--px) * 16);
+  height: calc(100% + var(--px) * 16);
+  object-fit: cover;
+  filter: blur(calc(var(--px) * 1.5));
+  pointer-events: none;
+}
+
+.disclaimer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(16 16 16 / 0.5);
+  pointer-events: none;
+}
+
+.disclaimer__center {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 calc(var(--px) * 8);
+  text-align: center;
+}
+
+.disclaimer__title {
+  margin: 0 0 calc(var(--px) * 4);
+  font-size: calc(var(--px) * 64 / 7);
+  font-weight: 400;
+}
+
+.disclaimer__text {
+  margin: calc(var(--px) * 5) 0 0;
+  max-width: calc(var(--px) * 240);
+  color: #a0a0a0;
+  text-shadow: var(--px) var(--px) 0 #282828;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.disclaimer__link {
+  color: var(--mc-white);
+  text-decoration: none;
+}
+
+.disclaimer__link:hover,
+.disclaimer__link:focus-visible {
+  outline: none;
+  text-decoration: underline;
+  text-decoration-thickness: var(--px);
+  text-underline-offset: var(--px);
+}
+
+.disclaimer__button {
+  margin-top: calc(var(--px) * 14);
+}

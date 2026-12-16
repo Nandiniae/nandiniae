@@ -6,11 +6,12 @@
  */
 
 /**
- * Nur mitgeschickte Felder werden geändert; location und description lassen sich mit null leeren.
+ * Nur mitgeschickte Felder werden geändert; location, description und icon lassen sich mit null leeren.
  */
 export interface EventUpdateRequest {
   name?: string | null;
   starts_at?: string | null;
   location?: string | null;
   description?: string | null;
+  icon?: string | null;
 }

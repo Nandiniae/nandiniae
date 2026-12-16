@@ -11,7 +11,8 @@ import type { Reply } from './reply';
 export interface InvitationResponse {
   invitation_id: number;
   guest: GuestResponse;
-  reply?: Reply | null;
-  dietary_prefs?: DietaryPrefs | null;
-  free_text?: string | null;
+  reply: Reply | null;
+  dietary_prefs: DietaryPrefs | null;
+  free_text: string | null;
+  is_host: boolean;
 }

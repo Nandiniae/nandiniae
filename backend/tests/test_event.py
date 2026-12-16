@@ -58,20 +58,24 @@ def new_event_body(**overrides) -> dict:
 ADMIN_ROUTES = [
     ("GET", "/list", None),
     ("POST", "", {"name": "X", "starts_at": "2030-01-01T00:00:00Z"}),
-    ("POST", "/1/invitations", [{"guest": 3}]),
-    ("GET", "/guest/list", None),
     ("POST", "/guest", {"name": "X", "passphrase": "x" * 16}),
-    ("DELETE", "/invitation/1", None),
     ("PATCH", "/guest/1", {"name": "X", "passphrase": "neue-passphrase-1"}),
     ("DELETE", "/guest/1", None),
-    ("PATCH", "/1", {"name": "X"}),
     ("DELETE", "/1", None),
+]
+# Admin und Hosts des Events; normale Gäste bekommen 403 (bzw. 404 bei Einladungs-IDs)
+HOST_ROUTES = [
+    ("POST", "/1/invitations", [{"guest": 3}], 403),
+    ("GET", "/guest/list", None, 403),
+    ("PATCH", "/1", {"name": "X"}, 403),
+    ("DELETE", "/invitation/2", None, 404),
 ]
 USER_ROUTES = [
     ("GET", "/mine", None),
     ("GET", "/1", None),
     ("PATCH", "/invitation/1", {"reply": 0}),
 ]
+HOST_ROUTES_NO_STATUS = [route[:3] for route in HOST_ROUTES]
 
 
 def _snapshot(db) -> tuple:
@@ -83,7 +87,7 @@ def _snapshot(db) -> tuple:
     )
 
 
-@pytest.mark.parametrize(("method", "path", "body"), ADMIN_ROUTES)
+@pytest.mark.parametrize(("method", "path", "body"), ADMIN_ROUTES + HOST_ROUTES_NO_STATUS)
 def test_admin_routes_reject_anonymous(client, party, db, method, path, body):
     before = _snapshot(db)
     resp = client.request(method, API + path, json=body)
@@ -99,7 +103,15 @@ def test_admin_routes_reject_guests(login_guest, party, db, method, path, body):
     assert _snapshot(db) == before
 
 
-@pytest.mark.parametrize(("method", "path", "body"), ADMIN_ROUTES + USER_ROUTES)
+@pytest.mark.parametrize(("method", "path", "body", "status"), HOST_ROUTES)
+def test_host_routes_reject_normal_guests(login_guest, party, db, method, path, body, status):
+    before = _snapshot(db)
+    resp = login_guest("anna").request(method, API + path, json=body)
+    assert resp.status_code == status
+    assert _snapshot(db) == before
+
+
+@pytest.mark.parametrize(("method", "path", "body"), ADMIN_ROUTES + HOST_ROUTES_NO_STATUS + USER_ROUTES)
 def test_admin_can_reach_every_route(admin, party, method, path, body):
     assert admin.request(method, API + path, json=body).status_code in (200, 204)
 
@@ -133,10 +145,11 @@ def test_list_events_full_view(admin, party, make_event):
     assert set(by_name) == {"Anna", "Ben"}
     assert by_name["Anna"] == {
         "invitation_id": party.anna_inv.invitation_id,
-        "guest": {"guest_id": party.anna.guest_id, "name": "Anna"},
+        "guest": {"guest_id": party.anna.guest_id, "name": "Anna", "icon_version": None},
         "reply": Reply.ACCEPTED,
         "dietary_prefs": DietaryPrefs.VEGAN,
         "free_text": "Anna privat",
+        "is_host": False,
     }
     assert events[1]["invitations"] == []
 
@@ -188,9 +201,13 @@ def test_mine_guest_view_hides_other_guests_details(login_guest, party):
     assert event["invitation"]["dietary_prefs"] == DietaryPrefs.VEGAN
     others = {inv["guest"]["name"]: inv for inv in event["invitations"]}
     assert others["Ben"] == {
-        "guest": {"guest_id": party.ben.guest_id, "name": "Ben"},
+        "guest": {"guest_id": party.ben.guest_id, "name": "Ben", "icon_version": None},
         "reply": Reply.DECLINED,
+        "dietary_prefs": None,
+        "is_host": False,
     }
+    # Essenswünsche sehen alle Gäste
+    assert others["Anna"]["dietary_prefs"] == DietaryPrefs.VEGAN
     assert "Ben privat" not in str(event)
 
 
@@ -458,7 +475,7 @@ def test_guest_list_sorted_and_without_secrets(admin, make_guest):
     body = admin.get(f"{API}/guest/list").json()
 
     assert [g["name"] for g in body] == ["Anna", "Ben"]
-    assert all(set(g) == {"guest_id", "name"} for g in body)
+    assert all(set(g) == {"guest_id", "name", "icon_version"} for g in body)
 
 
 @pytest.mark.parametrize(
@@ -475,7 +492,7 @@ def test_create_guest(admin, db, login_guest):
     resp = admin.post(f"{API}/guest", json={"name": "Anna", "passphrase": "geheime-passphrase"})
 
     assert resp.status_code == 200
-    assert set(resp.json()) == {"guest_id", "name"}
+    assert set(resp.json()) == {"guest_id", "name", "icon_version"}
     guest = db.get(Guest, resp.json()["guest_id"])
     assert guest.name == "Anna"
     assert guest.session_version == 1
@@ -649,7 +666,7 @@ def test_rename_guest_keeps_sessions(admin, party, login_guest, db):
 
     resp = admin.patch(f"{API}/guest/{party.anna.guest_id}", json={"name": "Anna B."})
 
-    assert resp.json() == {"guest_id": party.anna.guest_id, "name": "Anna B."}
+    assert resp.json() == {"guest_id": party.anna.guest_id, "name": "Anna B.", "icon_version": None}
     db.expire_all()
     assert db.get(Guest, party.anna.guest_id).session_version == 1
     assert anna.get(f"{API}/mine").status_code == 200
@@ -746,7 +763,18 @@ def test_delete_guest_missing_is_404(admin, party, db):
 
 def test_get_event_admin_full_view(admin, party):
     body = admin.get(f"{API}/{party.event.event_id}").json()
-    assert set(body) == {"event_id", "name", "starts_at", "location", "description", "invitations"}
+    assert set(body) == {
+        "view",
+        "event_id",
+        "name",
+        "starts_at",
+        "location",
+        "description",
+        "icon_version",
+        "replies_open",
+        "invitations",
+    }
+    assert body["view"] == "full"
     assert {inv["free_text"] for inv in body["invitations"]} == {"Anna privat", "Ben privat"}
 
 
@@ -754,19 +782,22 @@ def test_get_event_guest_view(login_guest, party):
     body = login_guest("anna").get(f"{API}/{party.event.event_id}").json()
 
     assert set(body) == {
+        "view",
         "event_id",
         "name",
         "starts_at",
         "location",
         "description",
+        "icon_version",
         "replies_open",
         "invitation",
         "invitations",
     }
+    assert body["view"] == "guest"
     assert body["replies_open"] is True
     assert body["invitation"]["invitation_id"] == party.anna_inv.invitation_id
     assert body["invitation"]["free_text"] == "Anna privat"
-    assert all(set(inv) == {"guest", "reply"} for inv in body["invitations"])
+    assert all(set(inv) == {"guest", "reply", "dietary_prefs", "is_host"} for inv in body["invitations"])
     assert "Ben privat" not in str(body)
 
 

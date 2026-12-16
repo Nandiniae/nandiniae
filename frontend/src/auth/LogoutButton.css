@@ -4,3 +4,8 @@
   bottom: calc(var(--px) * 4);
   z-index: 5;
 }
+
+/* sits above the "Copyright Mojang AB" line on the title screen */
+.logout-button--raised {
+  bottom: calc(var(--px) * 14);
+}

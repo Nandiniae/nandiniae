@@ -8,4 +8,5 @@
 export interface GuestResponse {
   guest_id: number;
   name: string;
+  icon_version: number | null;
 }

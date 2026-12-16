@@ -92,3 +92,22 @@
   bottom: calc(var(--px) * 2);
   z-index: 1;
 }
+
+/* bottom right like on the game's title screen: white, underlined on hover */
+.title-screen__copyright {
+  position: fixed;
+  right: calc(var(--px) * 2);
+  bottom: calc(var(--px) * 2);
+  z-index: 1;
+  font-size: calc(var(--px) * 64 / 7);
+  color: var(--mc-white);
+  text-decoration: none;
+}
+
+.title-screen__copyright:hover,
+.title-screen__copyright:focus-visible {
+  outline: none;
+  text-decoration: underline;
+  text-decoration-thickness: var(--px);
+  text-underline-offset: var(--px);
+}

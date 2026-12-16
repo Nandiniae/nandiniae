@@ -8,14 +8,16 @@ import type { GuestInvitationResponse } from './guestInvitationResponse';
 import type { InvitationResponse } from './invitationResponse';
 
 /**
- * Was ein Gast von einem Event sieht: seine eigene Einladung komplett, von allen anderen nur die Antwort.
+ * Was ein Gast von einem Event sieht: seine eigene Einladung komplett, von allen anderen weniger.
  */
 export interface GuestEventResponse {
+  view: 'guest';
   event_id: number;
   name: string;
   starts_at: string;
-  location?: string | null;
-  description?: string | null;
+  location: string | null;
+  description: string | null;
+  icon_version: number | null;
   replies_open: boolean;
   invitation: InvitationResponse;
   invitations: GuestInvitationResponse[];

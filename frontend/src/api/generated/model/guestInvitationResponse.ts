@@ -4,13 +4,16 @@
  * nandiniae.de
  * OpenAPI spec version: 0.1.0
  */
+import type { DietaryPrefs } from './dietaryPrefs';
 import type { GuestResponse } from './guestResponse';
 import type { Reply } from './reply';
 
 /**
- * Was ein Gast von den Einladungen der anderen sieht: Name und Zu-/Absage.
+ * Was ein Gast von den Einladungen der anderen sieht: Name, Icon, Zu-/Absage, Essen und wer Host ist.
  */
 export interface GuestInvitationResponse {
   guest: GuestResponse;
-  reply?: Reply | null;
+  reply: Reply | null;
+  dietary_prefs: DietaryPrefs | null;
+  is_host: boolean;
 }

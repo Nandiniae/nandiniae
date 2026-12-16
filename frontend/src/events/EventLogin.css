@@ -1,0 +1,28 @@
+.event-login {
+  display: grid;
+  place-items: center;
+}
+
+.event-login__center {
+  position: relative;
+  z-index: 1;
+  width: min(calc(var(--px) * 200), 100vw - var(--px) * 16);
+}
+
+.event-login__form .mc-field {
+  width: 100%;
+}
+
+/* reserved height, so the field does not jump when an error appears */
+.event-login__note {
+  min-height: calc(var(--px) * 20);
+  margin: calc(var(--px) * 6) 0 0;
+  line-height: 1.25;
+}
+
+.event-login__admin {
+  position: fixed;
+  right: calc(var(--px) * 4);
+  bottom: calc(var(--px) * 4);
+  z-index: 3;
+}

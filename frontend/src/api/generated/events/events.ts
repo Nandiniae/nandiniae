@@ -32,6 +32,7 @@ import type {
   GuestEventResponse,
   GuestRequest,
   GuestResponse,
+  GuestSelfUpdateRequest,
   GuestUpdateRequest,
   HTTPValidationError,
   InvitationRequest,
@@ -328,7 +329,7 @@ export const useCreateEvent = <TError = ErrorType<HTTPValidationError>,
       return useMutation(getCreateEventMutationOptions(options), queryClient);
     }
     /**
- * Lädt mehrere (bestehende oder neue) Gäste auf einmal zu einem bestehenden Event ein.
+ * Lädt mehrere (bestehende oder neue) Gäste auf einmal ein. Admin und Hosts des Events.
  * @summary Add Invitations
  */
 export const addInvitations = (
@@ -384,7 +385,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type AddInvitationsMutationVariables = {eventId: number;data: BodyType<InvitationRequest[]>}
 
     /**
- * Lädt mehrere (bestehende oder neue) Gäste auf einmal zu einem bestehenden Event ein.
+ * Lädt mehrere (bestehende oder neue) Gäste auf einmal ein. Admin und Hosts des Events.
  * @summary Add Invitations
  */
 export const useAddInvitations = <TError = ErrorType<HTTPValidationError>,
@@ -398,6 +399,7 @@ export const useAddInvitations = <TError = ErrorType<HTTPValidationError>,
       return useMutation(getAddInvitationsMutationOptions(options), queryClient);
     }
     /**
+ * Alle Gäste. Für den Admin und alle, die irgendwo Host sind (zum Einladen).
  * @summary Get Guests
  */
 export const getGuests = (
@@ -446,7 +448,10 @@ export type GetGuestsQueryResult = NonNullable<Awaited<ReturnType<typeof getGues
 export type GetGuestsQueryError = ErrorType<HTTPValidationError>
 
 
-/** @summary Get Guests */
+/**
+ * Alle Gäste. Für den Admin und alle, die irgendwo Host sind (zum Einladen).
+ * @summary Get Guests
+ */
 export function useGetGuests<TData = Awaited<ReturnType<typeof getGuests>>, TError = ErrorType<HTTPValidationError>>(
  params: undefined |  GetGuestsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuests>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -457,7 +462,10 @@ export function useGetGuests<TData = Awaited<ReturnType<typeof getGuests>>, TErr
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuests>>, TError> }
-/** @summary Get Guests */
+/**
+ * Alle Gäste. Für den Admin und alle, die irgendwo Host sind (zum Einladen).
+ * @summary Get Guests
+ */
 export function useGetGuests<TData = Awaited<ReturnType<typeof getGuests>>, TError = ErrorType<HTTPValidationError>>(
  params?: GetGuestsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuests>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -468,12 +476,18 @@ export function useGetGuests<TData = Awaited<ReturnType<typeof getGuests>>, TErr
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuests>>, TError> }
-/** @summary Get Guests */
+/**
+ * Alle Gäste. Für den Admin und alle, die irgendwo Host sind (zum Einladen).
+ * @summary Get Guests
+ */
 export function useGetGuests<TData = Awaited<ReturnType<typeof getGuests>>, TError = ErrorType<HTTPValidationError>>(
  params?: GetGuestsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuests>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuests>>, TError> }
-/** @summary Get Guests */
+/**
+ * Alle Gäste. Für den Admin und alle, die irgendwo Host sind (zum Einladen).
+ * @summary Get Guests
+ */
 export function useGetGuests<TData = Awaited<ReturnType<typeof getGuests>>, TError = ErrorType<HTTPValidationError>>(
  params?: GetGuestsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuests>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
@@ -557,7 +571,169 @@ export const useCreateGuest = <TError = ErrorType<HTTPValidationError>,
       return useMutation(getCreateGuestMutationOptions(options), queryClient);
     }
     /**
- * Gäste dürfen nur ihre eigene Einladung ändern, der Admin jede.
+ * Gäste ändern ihren eigenen Namen und ihr Icon.
+ * @summary Update Me
+ */
+export const updateMe = (
+    guestSelfUpdateRequest: BodyType<GuestSelfUpdateRequest>,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<GuestResponse>(
+      {url: `/api/event/guest/me`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: guestSelfUpdateRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getUpdateMeMutationKey = () => ['updateMe'] as const;
+
+export const getUpdateMeMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMe>>, TError,UpdateMeMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateMe>>, TError,UpdateMeMutationVariables, TContext> => {
+
+const mutationKey = getUpdateMeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMe>>, UpdateMeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateMe(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateMeMutationResult = NonNullable<Awaited<ReturnType<typeof updateMe>>>
+    export type UpdateMeMutationBody = BodyType<GuestSelfUpdateRequest>
+    export type UpdateMeMutationError = ErrorType<HTTPValidationError>
+    export type UpdateMeMutationVariables = {data: BodyType<GuestSelfUpdateRequest>}
+
+    /**
+ * Gäste ändern ihren eigenen Namen und ihr Icon.
+ * @summary Update Me
+ */
+export const useUpdateMe = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMe>>, TError,UpdateMeMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateMe>>,
+        TError,
+        UpdateMeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateMeMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Get Guest Icon
+ */
+export const getGuestIcon = (
+    guestId: number,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/api/event/guest/${guestId}/icon`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getGetGuestIconQueryKey = (guestId: number,) => {
+    const queryKey = [
+    `/api/event/guest/${guestId}/icon`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getGuestIcon>>, ErrorType<HTTPValidationError>>;
+    }
+
+
+export const getGetGuestIconQueryOptions = <TData = Awaited<ReturnType<typeof getGuestIcon>>, TError = ErrorType<HTTPValidationError>>(guestId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuestIcon>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetGuestIconQueryKey(guestId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getGuestIcon>>> = ({ signal }) => getGuestIcon(guestId, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: guestId !== null && guestId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuestIcon>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuestIcon>>, TError> }
+}
+
+export type GetGuestIconQueryResult = NonNullable<Awaited<ReturnType<typeof getGuestIcon>>>
+export type GetGuestIconQueryError = ErrorType<HTTPValidationError>
+
+
+/** @summary Get Guest Icon */
+export function useGetGuestIcon<TData = Awaited<ReturnType<typeof getGuestIcon>>, TError = ErrorType<HTTPValidationError>>(
+ guestId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuestIcon>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getGuestIcon>>,
+          TError,
+          Awaited<ReturnType<typeof getGuestIcon>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuestIcon>>, TError> }
+/** @summary Get Guest Icon */
+export function useGetGuestIcon<TData = Awaited<ReturnType<typeof getGuestIcon>>, TError = ErrorType<HTTPValidationError>>(
+ guestId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuestIcon>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getGuestIcon>>,
+          TError,
+          Awaited<ReturnType<typeof getGuestIcon>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuestIcon>>, TError> }
+/** @summary Get Guest Icon */
+export function useGetGuestIcon<TData = Awaited<ReturnType<typeof getGuestIcon>>, TError = ErrorType<HTTPValidationError>>(
+ guestId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuestIcon>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuestIcon>>, TError> }
+/** @summary Get Guest Icon */
+export function useGetGuestIcon<TData = Awaited<ReturnType<typeof getGuestIcon>>, TError = ErrorType<HTTPValidationError>>(
+ guestId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuestIcon>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuestIcon>>, TError> } {
+
+  const queryOptions = getGetGuestIconQueryOptions(guestId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuestIcon>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Gäste ändern ihre eigene Einladung, Hosts alle ihres Events, der Admin jede. is_host nur der Admin.
  * @summary Update Invitation
  */
 export const updateInvitation = (
@@ -613,7 +789,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateInvitationMutationVariables = {invitationId: number;data: BodyType<InvitationUpdateRequest>}
 
     /**
- * Gäste dürfen nur ihre eigene Einladung ändern, der Admin jede.
+ * Gäste ändern ihre eigene Einladung, Hosts alle ihres Events, der Admin jede. is_host nur der Admin.
  * @summary Update Invitation
  */
 export const useUpdateInvitation = <TError = ErrorType<HTTPValidationError>,
@@ -627,6 +803,7 @@ export const useUpdateInvitation = <TError = ErrorType<HTTPValidationError>,
       return useMutation(getUpdateInvitationMutationOptions(options), queryClient);
     }
     /**
+ * Admin: jede Einladung. Hosts: Einladungen ihres Events, außer die anderer Hosts.
  * @summary Delete Invitation
  */
 export const deleteInvitation = (
@@ -678,7 +855,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeleteInvitationMutationError = ErrorType<HTTPValidationError>
     export type DeleteInvitationMutationVariables = {invitationId: number}
 
-    /** @summary Delete Invitation */
+    /**
+ * Admin: jede Einladung. Hosts: Einladungen ihres Events, außer die anderer Hosts.
+ * @summary Delete Invitation
+ */
 export const useDeleteInvitation = <TError = ErrorType<HTTPValidationError>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteInvitation>>, TError,DeleteInvitationMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -819,6 +999,7 @@ export const useDeleteGuest = <TError = ErrorType<HTTPValidationError>,
       return useMutation(getDeleteGuestMutationOptions(options), queryClient);
     }
     /**
+ * Admin und Hosts bekommen alles (view "full"), andere Gäste ihre Sicht (view "guest").
  * @summary Get Event
  */
 export const getEvent = (
@@ -866,7 +1047,10 @@ export type GetEventQueryResult = NonNullable<Awaited<ReturnType<typeof getEvent
 export type GetEventQueryError = ErrorType<HTTPValidationError>
 
 
-/** @summary Get Event */
+/**
+ * Admin und Hosts bekommen alles (view "full"), andere Gäste ihre Sicht (view "guest").
+ * @summary Get Event
+ */
 export function useGetEvent<TData = Awaited<ReturnType<typeof getEvent>>, TError = ErrorType<HTTPValidationError>>(
  eventId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEvent>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -877,7 +1061,10 @@ export function useGetEvent<TData = Awaited<ReturnType<typeof getEvent>>, TError
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEvent>>, TError> }
-/** @summary Get Event */
+/**
+ * Admin und Hosts bekommen alles (view "full"), andere Gäste ihre Sicht (view "guest").
+ * @summary Get Event
+ */
 export function useGetEvent<TData = Awaited<ReturnType<typeof getEvent>>, TError = ErrorType<HTTPValidationError>>(
  eventId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEvent>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -888,12 +1075,18 @@ export function useGetEvent<TData = Awaited<ReturnType<typeof getEvent>>, TError
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEvent>>, TError> }
-/** @summary Get Event */
+/**
+ * Admin und Hosts bekommen alles (view "full"), andere Gäste ihre Sicht (view "guest").
+ * @summary Get Event
+ */
 export function useGetEvent<TData = Awaited<ReturnType<typeof getEvent>>, TError = ErrorType<HTTPValidationError>>(
  eventId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEvent>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEvent>>, TError> }
-/** @summary Get Event */
+/**
+ * Admin und Hosts bekommen alles (view "full"), andere Gäste ihre Sicht (view "guest").
+ * @summary Get Event
+ */
 export function useGetEvent<TData = Awaited<ReturnType<typeof getEvent>>, TError = ErrorType<HTTPValidationError>>(
  eventId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEvent>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
@@ -912,6 +1105,7 @@ export function useGetEvent<TData = Awaited<ReturnType<typeof getEvent>>, TError
 
 
 /**
+ * Admin und Hosts des Events.
  * @summary Update Event
  */
 export const updateEvent = (
@@ -966,7 +1160,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateEventMutationError = ErrorType<HTTPValidationError>
     export type UpdateEventMutationVariables = {eventId: number;data: BodyType<EventUpdateRequest>}
 
-    /** @summary Update Event */
+    /**
+ * Admin und Hosts des Events.
+ * @summary Update Event
+ */
 export const useUpdateEvent = <TError = ErrorType<HTTPValidationError>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateEvent>>, TError,UpdateEventMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -1040,3 +1237,96 @@ export const useDeleteEvent = <TError = ErrorType<HTTPValidationError>,
       > => {
       return useMutation(getDeleteEventMutationOptions(options), queryClient);
     }
+    /**
+ * @summary Get Event Icon
+ */
+export const getEventIcon = (
+    eventId: number,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/api/event/${eventId}/icon`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getGetEventIconQueryKey = (eventId: number,) => {
+    const queryKey = [
+    `/api/event/${eventId}/icon`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getEventIcon>>, ErrorType<HTTPValidationError>>;
+    }
+
+
+export const getGetEventIconQueryOptions = <TData = Awaited<ReturnType<typeof getEventIcon>>, TError = ErrorType<HTTPValidationError>>(eventId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventIcon>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetEventIconQueryKey(eventId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getEventIcon>>> = ({ signal }) => getEventIcon(eventId, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEventIcon>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventIcon>>, TError> }
+}
+
+export type GetEventIconQueryResult = NonNullable<Awaited<ReturnType<typeof getEventIcon>>>
+export type GetEventIconQueryError = ErrorType<HTTPValidationError>
+
+
+/** @summary Get Event Icon */
+export function useGetEventIcon<TData = Awaited<ReturnType<typeof getEventIcon>>, TError = ErrorType<HTTPValidationError>>(
+ eventId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventIcon>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getEventIcon>>,
+          TError,
+          Awaited<ReturnType<typeof getEventIcon>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventIcon>>, TError> }
+/** @summary Get Event Icon */
+export function useGetEventIcon<TData = Awaited<ReturnType<typeof getEventIcon>>, TError = ErrorType<HTTPValidationError>>(
+ eventId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventIcon>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getEventIcon>>,
+          TError,
+          Awaited<ReturnType<typeof getEventIcon>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventIcon>>, TError> }
+/** @summary Get Event Icon */
+export function useGetEventIcon<TData = Awaited<ReturnType<typeof getEventIcon>>, TError = ErrorType<HTTPValidationError>>(
+ eventId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventIcon>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventIcon>>, TError> }
+/** @summary Get Event Icon */
+export function useGetEventIcon<TData = Awaited<ReturnType<typeof getEventIcon>>, TError = ErrorType<HTTPValidationError>>(
+ eventId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventIcon>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventIcon>>, TError> } {
+
+  const queryOptions = getGetEventIconQueryOptions(eventId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventIcon>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+

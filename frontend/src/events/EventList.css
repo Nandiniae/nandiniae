@@ -1,0 +1,242 @@
+/* ---------- Server list screen: header / scrolling list / two button rows ---------- */
+
+.server-screen {
+  display: grid;
+  grid-template-rows: calc(var(--px) * 33) minmax(0, 1fr) auto;
+}
+
+.server-screen > :not(.mc-screen__world) {
+  position: relative;
+  z-index: 1;
+}
+
+.server-screen__header {
+  display: grid;
+  place-items: center;
+}
+
+/* 2 px separators between the menu areas: light over dark under the header, mirrored above the footer */
+.server-screen__header::after,
+.server-screen__footer::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: calc(var(--px) * 2);
+}
+
+.server-screen__header::after {
+  bottom: 0;
+  background: linear-gradient(rgb(255 255 255 / 0.3) 50%, rgb(0 0 0 / 0.6) 50%);
+}
+
+.server-screen__footer::before {
+  top: 0;
+  background: linear-gradient(rgb(0 0 0 / 0.6) 50%, rgb(255 255 255 / 0.3) 50%);
+}
+
+.server-screen__title {
+  margin: 0;
+  font-size: calc(var(--px) * 8);
+  font-weight: 400;
+  text-align: center;
+}
+
+.server-screen__logout {
+  position: absolute;
+  right: calc(var(--px) * 4);
+  top: 50%;
+  translate: 0 -50%;
+}
+
+/* darker list area between two 2 px separators, like menu_list_background */
+.server-screen__list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--px) * 4);
+  padding: calc(var(--px) * 4) calc(var(--px) * 4);
+  overflow-y: auto;
+  background: rgb(0 0 0 / 0.5);
+  scrollbar-width: thin;
+  scrollbar-color: #808080 #000;
+  outline: none;
+}
+
+.server-screen__placeholder {
+  margin: auto 0;
+  max-width: calc(var(--px) * 240);
+  text-align: center;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+/* ---------- Entry: 32 px icon, name + players + ping, two MOTD lines ---------- */
+
+.server-entry {
+  flex: none;
+  display: grid;
+  grid-template-columns: calc(var(--px) * 32) minmax(0, 1fr) auto;
+  grid-template-rows: calc(var(--px) * 11) calc(var(--px) * 21);
+  column-gap: calc(var(--px) * 3);
+  width: min(calc(var(--px) * 305), 100%);
+  padding: calc(var(--px) * 2);
+  border: var(--px) solid transparent;
+  cursor: pointer;
+  user-select: none;
+}
+
+.server-entry--selected {
+  background: #000;
+  border-color: #808080;
+}
+
+/* white frame while the list has keyboard focus, like the game */
+.server-screen__list:focus-visible .server-entry--selected {
+  border-color: #fff;
+}
+
+.server-entry__icon {
+  position: relative;
+  grid-row: 1 / 3;
+  width: calc(var(--px) * 32);
+  height: calc(var(--px) * 32);
+}
+
+.server-entry__icon > img,
+.server-entry__join img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.server-entry__join {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: rgb(144 144 144 / 0.63);
+}
+
+.server-entry--selected .server-entry__join {
+  display: block;
+}
+
+.server-entry__join-hover,
+.server-entry__icon:hover .server-entry__join-idle {
+  visibility: hidden;
+}
+
+.server-entry__icon:hover .server-entry__join-hover {
+  visibility: visible;
+}
+
+.server-entry__name {
+  min-width: 0;
+  padding-top: var(--px);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.server-entry__status {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--px) * 3);
+  padding-top: var(--px);
+}
+
+.server-entry__count {
+  color: #808080;
+  text-shadow: var(--px) var(--px) 0 #202020;
+}
+
+.server-entry__ping {
+  width: calc(var(--px) * 10);
+  height: calc(var(--px) * 8);
+}
+
+.server-entry__motd {
+  grid-column: 2 / 4;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--px) * 1);
+  min-width: 0;
+}
+
+.server-entry__line {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  line-height: 1;
+}
+
+/* ---------- Buttons: 2 + 3 in a 308 px block ---------- */
+
+.server-screen__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--px) * 4);
+  padding: calc(var(--px) * 8) calc(var(--px) * 4) calc(var(--px) * 8);
+}
+
+.server-screen__row {
+  display: grid;
+  gap: calc(var(--px) * 4);
+  width: min(calc(var(--px) * 308), 100%);
+}
+
+.server-screen__row--two {
+  grid-template-columns: 1fr 1fr;
+}
+
+/* drei nebeneinander, auf schmalen Bildschirmen umbrechen statt abschneiden */
+.server-screen__row--three {
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--px) * 100), 1fr));
+}
+
+.server-screen__row .mc-button {
+  width: 100%;
+  max-width: none;
+  padding-inline: calc(var(--px) * 2);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* ---------- Delete confirmation (title, grey reason, two buttons) ---------- */
+
+.server-screen--confirm {
+  display: grid;
+  grid-template-rows: none;
+  place-items: center;
+}
+
+.server-screen__confirm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 calc(var(--px) * 4);
+  text-align: center;
+}
+
+.server-screen--confirm::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(16 16 16 / 0.5);
+  pointer-events: none;
+}
+
+.server-screen__reason {
+  margin: calc(var(--px) * 9) 0 0;
+  max-width: calc(var(--px) * 260);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.server-screen__confirm .server-screen__row {
+  margin-top: calc(var(--px) * 16);
+}

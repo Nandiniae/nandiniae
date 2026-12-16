@@ -12,5 +12,6 @@ export interface EventRequest {
   starts_at: string;
   location?: string | null;
   description?: string | null;
+  icon?: string | null;
   invitations?: InvitationRequest[] | null;
 }

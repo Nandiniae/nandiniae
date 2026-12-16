@@ -1,0 +1,345 @@
+/* ---------- Player list overlay: header, one column of 8 px rows, footer ---------- */
+
+.tab-screen {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow-y: auto;
+  padding: calc(var(--px) * 10) calc(var(--px) * 4) calc(var(--px) * 28);
+}
+
+.tab {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: max-content;
+  min-width: min(calc(var(--px) * 180), 100%);
+  max-width: 100%;
+  padding: var(--px);
+  /* the game fills the whole overlay with 50 % black … */
+  background: rgb(0 0 0 / 0.5);
+}
+
+.tab--wide {
+  width: min(calc(var(--px) * 240), 100%);
+}
+
+.tab__header,
+.tab__footer {
+  margin: 0;
+  padding: calc(var(--px) * 1) calc(var(--px) * 2);
+  font-size: calc(var(--px) * 8);
+  font-weight: 400;
+  line-height: calc(var(--px) * 9);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.tab__header {
+  padding-bottom: calc(var(--px) * 2);
+}
+
+.tab__invite {
+  color: #fff;
+  text-shadow: var(--px) var(--px) 0 var(--mc-white-shadow);
+}
+
+.tab__footer {
+  display: flex;
+  flex-direction: column;
+  padding-top: calc(var(--px) * 2);
+}
+
+.tab__footer-line {
+  display: block;
+}
+
+.tab__rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* … and every player slot gets an extra 12 % white */
+.tab-row {
+  background: rgb(255 255 255 / 0.125);
+}
+
+.tab-row__line {
+  display: flex;
+  align-items: center;
+  gap: var(--px);
+  height: calc(var(--px) * 8);
+  white-space: nowrap;
+}
+
+.tab-row__head {
+  flex: none;
+  width: calc(var(--px) * 8);
+  height: calc(var(--px) * 8);
+  object-fit: cover;
+}
+
+.tab-row__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #fff;
+  text-shadow: var(--px) var(--px) 0 var(--mc-white-shadow);
+}
+
+.tab-row__host {
+  color: #aa0000;
+  text-shadow: var(--px) var(--px) 0 #2a0000;
+}
+
+/* the guest's remark, grey under the name; zero width so long notes wrap instead of widening the list */
+.tab-row__note {
+  width: 0;
+  min-width: 100%;
+  margin: 0;
+  padding: var(--px) calc(var(--px) * 2) calc(var(--px) * 2) calc(var(--px) * 9);
+  color: #aaaaaa;
+  text-shadow: var(--px) var(--px) 0 #2a2a2a;
+  line-height: calc(var(--px) * 9);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tab-row__diet {
+  color: #ffff55;
+  text-shadow: var(--px) var(--px) 0 #3f3f15;
+}
+
+.tab-row__actions {
+  display: flex;
+  align-items: center;
+  margin-right: auto;
+}
+
+.tab-row__actions--start {
+  margin-left: calc(var(--px) * 2);
+}
+
+.tab-row__actions .mc-icon-button {
+  padding: 0 var(--px);
+}
+
+/* other people's edit pencils only show up when you point at the row */
+.tab-row__edit:not(.tab-row__edit--own) {
+  opacity: 0;
+}
+
+.tab-row:hover .tab-row__edit,
+.tab-row__edit:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .tab-row__edit:not(.tab-row__edit--own) {
+    opacity: 0.6;
+  }
+}
+
+.tab-row__ping {
+  flex: none;
+  margin-left: auto;
+  line-height: 0;
+}
+
+.tab-row__ping img {
+  width: calc(var(--px) * 10);
+  height: calc(var(--px) * 8);
+}
+
+.tab-row--empty {
+  padding: calc(var(--px) * 2);
+  text-align: center;
+}
+
+.tab-row--add .tab-row__line {
+  padding-left: 0;
+}
+
+.tab-row--add .mc-icon-button {
+  padding: 0;
+}
+
+/* ---------- Edit area under a row ---------- */
+
+.tab-row--editing {
+  background: rgb(255 255 255 / 0.18);
+}
+
+.tab-edit {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--px) * 5);
+  padding: calc(var(--px) * 5) calc(var(--px) * 4) calc(var(--px) * 6);
+}
+
+.tab-edit .mc-field {
+  width: 100%;
+}
+
+.tab-edit .mc-label {
+  margin-bottom: calc(var(--px) * 2);
+}
+
+.tab-edit__pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--px) * 5) calc(var(--px) * 10);
+}
+
+.tab-edit__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--px) * 2);
+}
+
+.tab-edit__note {
+  margin: 0;
+  line-height: 1.25;
+}
+
+.tab-row--add .tab-edit__note {
+  padding: calc(var(--px) * 2) calc(var(--px) * 4) calc(var(--px) * 3);
+}
+
+.tab-edit__remove {
+  align-self: flex-start;
+}
+
+/* links of freshly invited guests, under the "+" row */
+.tab-links {
+  padding-top: 0;
+}
+
+.tab-row--add .tab-links .tab-edit__note {
+  padding: 0;
+}
+
+.tab-links__head {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--px) * 4);
+}
+
+.tab-links__head .tab-edit__note {
+  flex: 1;
+}
+
+/* [Tag] toggles: grey when off, clan-tag yellow when on */
+.tab-tag {
+  padding: var(--px) var(--px);
+  border: 0;
+  background: none;
+  color: #808080;
+  text-shadow: var(--px) var(--px) 0 #202020;
+  cursor: pointer;
+}
+
+.tab-tag[aria-pressed="true"] {
+  color: #ffff55;
+  text-shadow: var(--px) var(--px) 0 #3f3f15;
+}
+
+.tab-tag--host[aria-pressed="true"] {
+  color: #aa0000;
+  text-shadow: var(--px) var(--px) 0 #2a0000;
+}
+
+.tab-tag:hover:not(:disabled),
+.tab-tag:focus-visible {
+  outline: var(--px) solid #fff;
+}
+
+.tab-tag:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.tab-ping-choice {
+  display: grid;
+  place-items: center;
+  width: calc(var(--px) * 14);
+  height: calc(var(--px) * 12);
+  padding: 0;
+  border: var(--px) solid #555;
+  background: #000;
+  cursor: pointer;
+}
+
+.tab-ping-choice img {
+  width: calc(var(--px) * 10);
+  height: calc(var(--px) * 8);
+  filter: grayscale(1) brightness(0.6);
+}
+
+.tab-ping-choice[aria-pressed="true"] {
+  border-color: #fff;
+}
+
+.tab-ping-choice[aria-pressed="true"] img,
+.tab-ping-choice:hover:not(:disabled) img {
+  filter: none;
+}
+
+.tab-ping-choice:focus-visible {
+  outline: var(--px) solid #fff;
+}
+
+.tab-ping-choice:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* ---------- Icon picker ---------- */
+
+.icon-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--px) * 2);
+}
+
+.icon-picker__current {
+  margin-right: calc(var(--px) * 3);
+  object-fit: cover;
+  outline: var(--px) solid #a0a0a0;
+}
+
+/* ---------- Corner button (admin "+", preview "Fertig") ---------- */
+
+.tab-screen__corner {
+  position: fixed;
+  top: calc(var(--px) * 4);
+  right: calc(var(--px) * 4);
+  z-index: 3;
+  display: flex;
+  gap: calc(var(--px) * 4);
+}
+
+.tab__notice {
+  margin: calc(var(--px) * 4) 0 0;
+  text-align: center;
+  line-height: 1.25;
+}
+
+/* the page scrolls, the world behind it stays put */
+.tab-screen .mc-screen__world {
+  position: fixed;
+}
+
+/* narrow screens: keep the corner button from covering the header */
+@media (max-width: 760px) {
+  .tab-screen--corner {
+    padding-top: calc(var(--px) * 30);
+  }
+}

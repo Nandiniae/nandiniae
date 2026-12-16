@@ -1,6 +1,6 @@
 import "./MainPage.css"
 import { useMemo, type CSSProperties } from "react"
-import { useNavigate } from "react-router"
+import { Link, useNavigate } from "react-router"
 import logo from "../assets/logo.png"
 import Panorama from "./Panorama"
 import { pickSplash } from "./splashes"
@@ -49,6 +49,10 @@ function MainPage() {
             </main>
 
             <footer className="title-screen__footer mc-text">Lilly, {age} Jahre</footer>
+            {/* Disclaimer und Lizenzen stehen auf /disclaimer */}
+            <Link className="title-screen__copyright mc-text" to="/disclaimer">
+                Copyright Mojang AB
+            </Link>
         </div>
     )
 }

@@ -11,6 +11,14 @@
   font-weight: 700;
   font-display: swap;
 }
+/* Pixelpunkte für versteckte Passphrasen: die Schrift oben hat kein • / ●,
+   diese Datei enthält nur diesen einen Punkt (2 × 2 GUI-Pixel) */
+@font-face {
+  font-family: "Minecraft";
+  src: url("./assets/fonts/Minecraft-Dots.woff") format("woff");
+  unicode-range: U+2022, U+2219, U+25CF, U+26AB;
+  font-display: block;
+}
 
 :root {
   /*
@@ -159,4 +167,317 @@ button {
   font-size: calc(var(--px) * 64 / 7);
   line-height: 1;
   white-space: nowrap;
+}
+
+/* ---------- Text field (EditBox: black, grey 1 px frame, white while focused) ---------- */
+
+.mc-label {
+  display: block;
+  margin: 0 0 calc(var(--px) * 3);
+  color: #a0a0a0;
+  text-shadow: var(--px) var(--px) 0 #282828;
+}
+
+.mc-field {
+  display: block;
+  width: calc(var(--px) * 200);
+  max-width: 100%;
+  height: calc(var(--px) * 20);
+  margin: 0;
+  padding: 0 calc(var(--px) * 4);
+  border: var(--px) solid #a0a0a0;
+  border-radius: 0;
+  background: #000;
+  color: #e0e0e0;
+  font: inherit;
+  line-height: 1;
+  text-shadow: var(--px) var(--px) 0 #383838;
+  caret-color: #d0d0d0;
+  outline: none;
+}
+
+.mc-field:focus {
+  border-color: #fff;
+}
+
+.mc-field::placeholder {
+  color: #707070;
+  text-shadow: none;
+  opacity: 1;
+}
+
+.mc-field::selection {
+  background: #0000ff;
+  color: #fff;
+}
+
+.mc-field:disabled {
+  color: #707070;
+  border-color: #555;
+}
+
+/* grows with its content (JS fallback in AutoTextarea for browsers without field-sizing) */
+textarea.mc-field {
+  height: auto;
+  min-height: calc(var(--px) * 20);
+  padding-block: calc(var(--px) * 5);
+  line-height: 1.25;
+  resize: none;
+  overflow: hidden;
+  field-sizing: content;
+}
+
+/* dark date picker icon, pixel arrow for selects */
+.mc-field::-webkit-calendar-picker-indicator {
+  filter: invert(0.8);
+  cursor: pointer;
+}
+
+/* ---------- Dropdown (McSelect): a text field that opens a game-style list ---------- */
+
+.mc-select {
+  position: relative;
+  width: 100%;
+}
+
+.mc-select__button {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 3);
+  width: 100%;
+  padding-right: calc(var(--px) * 14);
+  text-align: left;
+  cursor: pointer;
+  /* pixel arrow, upside down while open */
+  background: #000
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 3' shape-rendering='crispEdges'%3E%3Cpath fill='%23e0e0e0' d='M0 0h5v1H0zM1 1h3v1H1zM2 2h1v1H2z'/%3E%3C/svg%3E")
+    no-repeat right calc(var(--px) * 4) center / calc(var(--px) * 5) calc(var(--px) * 3);
+}
+
+.mc-select--open .mc-select__button {
+  border-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 3' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffffff' d='M2 0h1v1H2zM1 1h3v1H1zM0 2h5v1H0z'/%3E%3C/svg%3E");
+}
+
+.mc-select__label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mc-select__placeholder {
+  color: #707070;
+  text-shadow: none;
+}
+
+.mc-select__icon {
+  flex: none;
+  width: calc(var(--px) * 8);
+  height: calc(var(--px) * 8);
+  object-fit: cover;
+}
+
+/* hangs under the field and shares its white frame, like one box */
+.mc-select__list {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% - var(--px));
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--px);
+  max-height: calc(var(--px) * 98);
+  margin: 0;
+  padding: calc(var(--px) * 2);
+  list-style: none;
+  overflow-y: auto;
+  border: var(--px) solid #fff;
+  background: #101010;
+  box-shadow: 0 calc(var(--px) * 2) 0 rgb(0 0 0 / 0.5);
+  scrollbar-width: thin;
+  scrollbar-color: #c0c0c0 #000;
+}
+
+.mc-select__list[hidden] {
+  display: none;
+}
+
+/* entries look like server list rows: chosen = grey frame, pointed at = white frame, yellow text */
+.mc-select__option {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 3);
+  height: calc(var(--px) * 14);
+  padding: 0 calc(var(--px) * 3);
+  border: var(--px) solid transparent;
+  color: #e0e0e0;
+  text-shadow: var(--px) var(--px) 0 #383838;
+  cursor: pointer;
+}
+
+.mc-select__option[aria-selected="true"] {
+  background: #000;
+  border-color: #808080;
+}
+
+.mc-select__option--active {
+  background: #000;
+  border-color: #fff;
+  color: #ffffa0;
+  text-shadow: var(--px) var(--px) 0 #3f3f28;
+}
+
+/* ---------- Tooltip (purple-framed, like item tooltips) via data-tip ---------- */
+
+[data-tip] {
+  position: relative;
+}
+
+[data-tip]:hover::after,
+[data-tip]:focus-visible::after {
+  content: attr(data-tip);
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  bottom: calc(100% + var(--px) * 4);
+  translate: -50% 0;
+  padding: calc(var(--px) * 3) calc(var(--px) * 4);
+  width: max-content;
+  max-width: calc(var(--px) * 160);
+  border: var(--px) solid #25015b;
+  outline: var(--px) solid #100010;
+  background: #100010f0;
+  box-shadow: inset 0 0 0 var(--px) #5000ff50;
+  color: #fff;
+  font-size: calc(var(--px) * 8);
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.25;
+  text-align: left;
+  text-shadow: var(--px) var(--px) 0 var(--mc-white-shadow);
+  white-space: normal;
+  pointer-events: none;
+}
+
+/* ---------- Icon button (a bare pixel sprite that lights up) ---------- */
+
+.mc-icon-button {
+  display: inline-grid;
+  place-items: center;
+  padding: var(--px);
+  border: 0;
+  background: none;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.mc-icon-button img {
+  width: calc(var(--px) * var(--icon-w, 8));
+  height: calc(var(--px) * var(--icon-h, 8));
+}
+
+.mc-icon-button:hover:not(:disabled) img,
+.mc-icon-button:focus-visible img {
+  filter: brightness(1.4) drop-shadow(0 0 var(--px) #fff);
+}
+
+.mc-icon-button:focus-visible {
+  outline: var(--px) solid #fff;
+}
+
+.mc-icon-button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+/* ---------- Shared full-screen backdrop (blurred world behind a menu) ---------- */
+
+.mc-screen {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+.mc-screen__world {
+  position: absolute;
+  inset: calc(var(--px) * -8);
+  width: calc(100% + var(--px) * 16);
+  height: calc(100% + var(--px) * 16);
+  object-fit: cover;
+  filter: blur(calc(var(--px) * 1.5));
+  pointer-events: none;
+}
+
+/* book "page backward" arrow, native 23 × 13 GUI px */
+.mc-back-arrow {
+  position: fixed;
+  left: calc(var(--px) * 6);
+  bottom: calc(var(--px) * 6);
+  z-index: 3;
+  width: calc(var(--px) * 23);
+  height: calc(var(--px) * 13);
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  background: url("./assets/icons/page_backward.png") 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+.mc-back-arrow:hover,
+.mc-back-arrow:focus-visible {
+  outline: none;
+  background-image: url("./assets/icons/page_backward_highlighted.png");
+}
+
+.mc-error {
+  color: #ff5555;
+  text-shadow: var(--px) var(--px) 0 #3f1515;
+}
+
+.mc-muted {
+  color: #a0a0a0;
+  text-shadow: var(--px) var(--px) 0 #282828;
+}
+
+/* darkened, so grey labels stay readable against a bright sky */
+.mc-screen--dim::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: rgb(16 16 16 / 0.45);
+  pointer-events: none;
+}
+
+/* ---------- Square button with a pixel icon (icons drawn at 2×, 8 × 8 → 16 × 16) ---------- */
+
+.mc-button--square {
+  flex: none;
+  width: calc(var(--px) * 20);
+  padding: 0;
+}
+
+.mc-button--square img {
+  width: calc(var(--px) * var(--icon-w, 8) * 2);
+  height: calc(var(--px) * var(--icon-h, 8) * 2);
+}
+
+.mc-button--square:disabled img {
+  opacity: 0.5;
+}
+
+/* ---------- Passphrase: field + eye button (+ optional extra buttons) ---------- */
+
+.mc-passphrase {
+  display: flex;
+  gap: calc(var(--px) * 2);
+  width: 100%;
+}
+
+.mc-passphrase .mc-field {
+  flex: 1;
+  min-width: 0;
+  width: auto;
 }
