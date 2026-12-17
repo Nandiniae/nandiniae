@@ -55,7 +55,9 @@ function EventLogin({ linkPassphrase, onLinkDone }: EventLoginProps) {
           ? linkPassphrase && passphrase === linkPassphrase
               ? "Dieser Einladungslink gilt nicht mehr. Frag nach einem neuen."
               : "Diese Passphrase kennen wir nicht. Schau noch mal in deine Einladung."
-          : "Login hat nicht geklappt. Versuch es noch einmal."
+          : status === 429
+            ? "Zu viele Versuche. Warte eine Minute und probier es dann noch einmal."
+            : "Login hat nicht geklappt. Versuch es noch einmal."
 
     return (
         <McScreen background={EVENTS_BACKGROUND} className="event-login mc-screen--dim">

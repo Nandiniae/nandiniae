@@ -1,0 +1,68 @@
+# Produktions-Setup für nandiniae.de – Erklärung siehe ../DEPLOYMENT.md
+#
+# Immer aus diesem Ordner heraus starten (der Updater braucht den Pfad):
+#   docker compose up -d
+name: nandiniae
+
+services:
+  backend:
+    image: ${IMAGE_PREFIX:?IMAGE_PREFIX in .env setzen}/backend:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    # Host-Netz, damit das Wake-on-LAN-Paket (UDP-Broadcast) im LAN ankommt.
+    # Die API lauscht nur auf 127.0.0.1:8000 und ist von außen nicht erreichbar.
+    network_mode: host
+    environment:
+      DATABASE_URL: sqlite:////data/nandiniae.db
+      BIND_HOST: 127.0.0.1
+      BIND_PORT: "8000"
+      SESSION_SECRET: ${SESSION_SECRET:?}
+      ADMIN_GITHUB_ID: ${ADMIN_GITHUB_ID:?}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:?}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:?}
+      GITHUB_REDIRECT_URI: https://${PRIMARY_DOMAIN:?}/api/auth/callback
+      WOL_MAC: ${WOL_MAC:-D8:43:AE:8F:19:3C}
+      WOL_BROADCAST: ${WOL_BROADCAST:-255.255.255.255}
+    volumes:
+      - ./data/db:/data
+
+  web:
+    image: ${IMAGE_PREFIX:?}/web:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    # Ports 80/443 (direkt) und 8080/8443 (vom VPS, mit PROXY-Protocol)
+    network_mode: host
+    environment:
+      DOMAINS: ${DOMAINS:?}
+      LETSENCRYPT_EMAIL: ${LETSENCRYPT_EMAIL:-}
+      LETSENCRYPT_STAGING: ${LETSENCRYPT_STAGING:-0}
+      BACKEND_ADDR: 127.0.0.1:8000
+      # LAN-IP der WireGuard-Proxy-VM: nur ihr wird der PROXY-Protocol-Header (Client-IP) geglaubt
+      TRUSTED_PROXY: ${TRUSTED_PROXY:-192.168.178.221}
+    volumes:
+      - ./data/letsencrypt:/etc/letsencrypt
+    depends_on:
+      - backend
+
+  # Schaut alle UPDATE_INTERVAL Sekunden nach neuen Images und startet backend/web
+  # bei Bedarf neu. Der Ordner wird unter demselben Pfad eingehängt, damit
+  # relative Pfade (./data/...) im Container genauso aufgelöst werden wie auf dem Host.
+  updater:
+    image: docker:cli
+    restart: unless-stopped
+    working_dir: ${PWD}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${PWD}:${PWD}:ro
+      # Nur nötig, wenn die Images privat sind (siehe DEPLOYMENT.md):
+      # - ${HOME}/.docker/config.json:/root/.docker/config.json:ro
+    environment:
+      UPDATE_INTERVAL: ${UPDATE_INTERVAL:-300}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while :; do
+          if docker compose pull --quiet backend web; then
+            docker compose up -d --no-deps backend web
+            docker image prune -f > /dev/null
+          fi
+          sleep "$$UPDATE_INTERVAL"
+        done
