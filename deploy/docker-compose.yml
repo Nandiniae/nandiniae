@@ -22,6 +22,14 @@ services:
       GITHUB_REDIRECT_URI: https://${PRIMARY_DOMAIN:?}/api/auth/callback
       WOL_MAC: ${WOL_MAC:-D8:43:AE:8F:19:3C}
       WOL_BROADCAST: ${WOL_BROADCAST:-255.255.255.255}
+      # Sammelmail bei geänderten Zu-/Absagen; ohne NOTIFY_EMAIL/SMTP_HOST abgeschaltet
+      NOTIFY_EMAIL: ${NOTIFY_EMAIL:-}
+      NOTIFY_BATCH_MINUTES: ${NOTIFY_BATCH_MINUTES:-15}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
     volumes:
       - ./data/db:/data
 

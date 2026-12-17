@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router';
+import { Route, Routes, Navigate } from 'react-router';
 import { LogoutButton } from './auth/LogoutButton';
 import MainPage from './main/MainPage';
 import Subsites from './main/Subsites';
@@ -18,6 +18,7 @@ function App() {
         <Route path="/" element={<MainPage />} />
         <Route path="subsites" element={<Subsites />} />
         <Route path="wol" element={<WOL />} />
+        <Route path="birthday-2026" element={<Navigate to="/events/1" />} />
         <Route path="disclaimer" element={<Disclaimer />} />
         <Route path="events">
           <Route index element={<EventGate><EventList /></EventGate>} />

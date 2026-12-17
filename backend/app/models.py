@@ -110,3 +110,19 @@ class Invitation(Base):
 
     guest: Mapped[Guest] = relationship(back_populates="invitations", init=False, repr=False)
     event: Mapped[Event] = relationship(back_populates="invitations", init=False, repr=False)
+
+
+class ReplyChange(Base):
+    """Noch nicht per Mail gemeldete Änderung einer Zu-/Absage; wird nach dem Versand gelöscht."""
+
+    __tablename__ = "reply_change"
+
+    reply_change_id: Mapped[int] = mapped_column(primary_key=True, init=False)
+    invitation_id: Mapped[int] = mapped_column(
+        ForeignKey("invitation.invitation_id", ondelete="CASCADE"), index=True
+    )
+    old_reply: Mapped[int | None]
+    new_reply: Mapped[int | None]
+    changed_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+    invitation: Mapped[Invitation] = relationship(init=False, repr=False)

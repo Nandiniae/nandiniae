@@ -19,6 +19,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app import notify
 from app.database import get_session
 from app.models import DietaryPrefs, Event, Guest, Invitation, Reply
 from app.routers.auth import CurrentUser, hash_passphrase, require_admin, require_user
@@ -449,10 +450,14 @@ def update_invitation(
         raise HTTPException(status_code=403, detail="Only the admin may choose hosts")
     if not can_manage and not invitation.event.replies_open:
         raise HTTPException(status_code=403, detail="Event has already started, replies are closed")
+    old_reply = invitation.reply
     for field, value in update.model_dump(include=INVITATION_FIELDS, exclude_unset=True).items():
         setattr(invitation, field, value)
     if update.is_host is not None:
         invitation.is_host = update.is_host
+    if is_own:
+        # nur was Gäste selbst ändern, kommt in die Sammelmail an den Admin
+        notify.record_reply_change(session, invitation, old_reply)
     session.commit()
     return invitation
 

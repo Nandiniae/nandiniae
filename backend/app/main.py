@@ -1,7 +1,11 @@
+import asyncio
+from contextlib import asynccontextmanager, suppress
+
 from fastapi import FastAPI
 from fastapi.routing import APIRoute
 from starlette.middleware.sessions import SessionMiddleware
 
+from app import notify
 from app.config import SESSION_SECRET
 from app.routers import auth, event, wol
 
@@ -10,7 +14,18 @@ def generate_unique_id(route: APIRoute) -> str:
     return route.name
 
 
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    task = asyncio.create_task(notify.run_forever()) if notify.enabled() else None
+    yield
+    if task is not None:
+        task.cancel()
+        with suppress(asyncio.CancelledError):
+            await task
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="nandiniae.de",
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",
