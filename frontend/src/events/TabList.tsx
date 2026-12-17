@@ -47,6 +47,8 @@ type TabListProps = {
     backLabel: string
     /** Fehler beim Speichern, die nicht zu einer Zeile gehören */
     notice?: ReactNode
+    /** true, solange eine Zeile oder eine Einladung ungespeicherte Änderungen hat */
+    onDirtyChange?: (dirty: boolean) => void
 }
 
 // ---------- kleine Bausteine ----------
@@ -174,9 +176,10 @@ type RowProps = {
     canRemove: boolean
     onSave: (changes: RowChanges) => Promise<void>
     onRemove?: () => Promise<void>
+    onDirty: (dirty: boolean) => void
 }
 
-function TabRowItem({ row, editable, editing, onEdit, profileEditable, invitationEditable, lockedHint, isAdmin, canRemove, onSave, onRemove }: RowProps) {
+function TabRowItem({ row, editable, editing, onEdit, profileEditable, invitationEditable, lockedHint, isAdmin, canRemove, onSave, onRemove, onDirty }: RowProps) {
     const [name, setName] = useState(row.name)
     const [icon, setIcon] = useState<string | null | undefined>(undefined)
     const [iconUrl, setIconUrl] = useState(row.iconUrl)
@@ -199,7 +202,7 @@ function TabRowItem({ row, editable, editing, onEdit, profileEditable, invitatio
         onEdit(true)
     }
 
-    const save = async () => {
+    const collectChanges = () => {
         const changes: RowChanges = {}
         if (profileEditable && name.trim() !== row.name) changes.name = name.trim()
         if (profileEditable && icon !== undefined) Object.assign(changes, { icon, iconUrl })
@@ -210,6 +213,19 @@ function TabRowItem({ row, editable, editing, onEdit, profileEditable, invitatio
             if (text !== (row.freeText ?? null)) changes.freeText = text
         }
         if (isAdmin && isHost !== row.isHost) changes.isHost = isHost
+        return changes
+    }
+
+    const dirty = editing && Object.keys(collectChanges()).length > 0
+    useEffect(() => {
+        onDirty(dirty)
+        return () => onDirty(false)
+        // onDirty ist bei jedem Rendern neu, gemeldet wird nur der Wechsel
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [dirty])
+
+    const save = async () => {
+        const changes = collectChanges()
         if (profileEditable && !name.trim()) return setError("Der Name darf nicht leer sein.")
         if (Object.keys(changes).length === 0) return onEdit(false)
         setBusy(true)
@@ -411,10 +427,17 @@ type InviteRowsProps = {
     isAdmin: boolean
     onInvite: (invites: PendingInvite[]) => Promise<void>
     linksNote?: string
+    onDirty: (dirty: boolean) => void
 }
 
-function InviteRows({ guests, invitedIds, isAdmin, onInvite, linksNote }: InviteRowsProps) {
+function InviteRows({ guests, invitedIds, isAdmin, onInvite, linksNote, onDirty }: InviteRowsProps) {
     const [drafts, setDrafts] = useState<InviteDraft[]>([])
+    const dirty = drafts.length > 0
+    useEffect(() => {
+        onDirty(dirty)
+        return () => onDirty(false)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [dirty])
     /** Links der zuletzt eingeladenen neuen Gäste; die Passphrasen gibt es nur jetzt */
     const [links, setLinks] = useState<{ name: string; url: string }[]>([])
     const [busy, setBusy] = useState(false)
@@ -634,8 +657,24 @@ function InviteRows({ guests, invitedIds, isAdmin, onInvite, linksNote }: Invite
 
 // ---------- die ganze Liste ----------
 
-export function TabList({ event, canManage, isAdmin, guests, onSaveRow, onRemoveRow, onInvite, linksNote, corner, onBack, backLabel, notice }: TabListProps) {
+export function TabList({ event, canManage, isAdmin, guests, onSaveRow, onRemoveRow, onInvite, linksNote, corner, onBack, backLabel, notice, onDirtyChange }: TabListProps) {
     const [editingKey, setEditingKey] = useState<string | null>(null)
+    /** Zeilen und Einladungen mit ungespeicherten Änderungen */
+    const [dirtyParts, setDirtyParts] = useState<ReadonlySet<string>>(new Set())
+    const markDirty = (part: string) => (dirty: boolean) =>
+        setDirtyParts((all) => {
+            if (all.has(part) === dirty) return all
+            const next = new Set(all)
+            if (dirty) next.add(part)
+            else next.delete(part)
+            return next
+        })
+    const dirty = dirtyParts.size > 0
+    useEffect(() => {
+        onDirtyChange?.(dirty)
+        return () => onDirtyChange?.(false)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [dirty])
     const invitedIds = new Set(event.rows.flatMap((row) => (row.guestId === undefined ? [] : [row.guestId])))
     const hasFooterText = !!(event.location?.trim() || event.description?.trim())
 
@@ -666,6 +705,7 @@ export function TabList({ event, canManage, isAdmin, guests, onSaveRow, onRemove
                                 canRemove={canManage && !row.isMe && (isAdmin || !row.isHost)}
                                 onSave={(changes) => onSaveRow(row, changes)}
                                 onRemove={onRemoveRow && (() => onRemoveRow(row))}
+                                onDirty={markDirty(`row:${row.key}`)}
                             />
                         )
                     })}
@@ -673,7 +713,7 @@ export function TabList({ event, canManage, isAdmin, guests, onSaveRow, onRemove
                         <li className="tab-row tab-row--empty mc-muted">Noch niemand eingeladen.</li>
                     )}
                     {canManage && (
-                        <InviteRows guests={guests ?? []} invitedIds={invitedIds} isAdmin={isAdmin} onInvite={onInvite} linksNote={linksNote} />
+                        <InviteRows guests={guests ?? []} invitedIds={invitedIds} isAdmin={isAdmin} onInvite={onInvite} linksNote={linksNote} onDirty={markDirty("invite")} />
                     )}
                 </ul>
 

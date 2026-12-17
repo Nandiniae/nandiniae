@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query"
+import { useState } from "react"
 import { useNavigate, useParams } from "react-router"
 import {
     addInvitations,
@@ -26,6 +27,7 @@ import {
 } from "./eventData"
 import { TabList } from "./TabList"
 import { useEscapeTo } from "./useEscapeTo"
+import { useUnsavedChanges } from "./useUnsavedChanges"
 
 /* Wirft eine Error mit verständlicher Meldung, damit die Tabliste sie anzeigen kann */
 async function friendly<T>(promise: Promise<T>, fallback: string): Promise<T> {
@@ -48,6 +50,8 @@ function EventPage() {
     const guests = useGetGuests(undefined, { query: { enabled: canManage } })
 
     useEscapeTo(() => navigate("/events"))
+    const [dirty, setDirty] = useState(false)
+    const { dialog: leaveDialog } = useUnsavedChanges(dirty)
 
     const refresh = () =>
         Promise.all([
@@ -78,8 +82,10 @@ function EventPage() {
     const tabEvent = toTabEvent(event.data, { guestId: user?.guest_id ?? null, isAdmin })
 
     return (
+        <>
         <TabList
             event={tabEvent}
+            onDirtyChange={setDirty}
             canManage={canManage}
             isAdmin={isAdmin}
             guests={guests.data}
@@ -125,6 +131,8 @@ function EventPage() {
             onBack={() => navigate("/events")}
             backLabel="Zurück zu deinen Events"
         />
+        {leaveDialog}
+        </>
     )
 }
 

@@ -27,6 +27,7 @@ import {
     type TabRow,
 } from "./eventData"
 import { useEscapeTo } from "./useEscapeTo"
+import { useUnsavedChanges } from "./useUnsavedChanges"
 import { McText } from "./McText"
 import { TabList } from "./TabList"
 
@@ -65,10 +66,21 @@ function Editor({ existing }: { existing?: EventResponse }) {
     const guests = useGetGuests(undefined, { query: { enabled: !existing } })
 
     const [step, setStep] = useState<"form" | "preview">("form")
-    const [form, setForm] = useState<FormState>(() => (existing ? fromEvent(existing) : emptyForm()))
+    const [initial] = useState<FormState>(() => (existing ? fromEvent(existing) : emptyForm()))
+    const [form, setForm] = useState<FormState>(initial)
     const [drafts, setDrafts] = useState<Draft[]>([])
     const [saving, setSaving] = useState(false)
     const [saveError, setSaveError] = useState<string | null>(null)
+    /** offene Zeilen oder Einladungen in der Vorschau */
+    const [previewDirty, setPreviewDirty] = useState(false)
+
+    const formDirty =
+        form.name !== initial.name ||
+        form.startsAt !== initial.startsAt ||
+        form.location !== initial.location ||
+        form.description !== initial.description ||
+        form.icon !== undefined
+    const { dialog: leaveDialog, allowLeave } = useUnsavedChanges(formDirty || drafts.length > 0 || previewDirty)
 
     const leave = () => navigate(existing ? `/events/${existing.event_id}` : "/events")
     useEscapeTo(() => (step === "preview" ? setStep("form") : leave()))
@@ -105,6 +117,7 @@ function Editor({ existing }: { existing?: EventResponse }) {
                 queryClient.invalidateQueries({ queryKey: getGetMyEventsQueryKey() }),
                 queryClient.invalidateQueries({ queryKey: getGetEventQueryKey(eventId) }),
             ])
+            allowLeave()
             navigate(`/events/${eventId}`, { replace: true })
         } catch (error) {
             setSaveError(errorMessage(error, "Speichern hat nicht geklappt. Versuch es noch einmal."))
@@ -118,7 +131,9 @@ function Editor({ existing }: { existing?: EventResponse }) {
             setDrafts((all) => all.map((draft) => (draft.row.key === key ? change(draft) : draft)))
 
         return (
+            <>
             <TabList
+                onDirtyChange={setPreviewDirty}
                 event={{
                     repliesOpen: true,
                     rows: sortRows(drafts.map((draft) => draft.row)),
@@ -188,6 +203,8 @@ function Editor({ existing }: { existing?: EventResponse }) {
                 onBack={() => setStep("form")}
                 backLabel="Zurück zum Formular"
             />
+            {leaveDialog}
+            </>
         )
     }
 
@@ -283,6 +300,7 @@ function Editor({ existing }: { existing?: EventResponse }) {
                     </div>
                 </form>
             </main>
+            {leaveDialog}
         </McScreen>
     )
 }

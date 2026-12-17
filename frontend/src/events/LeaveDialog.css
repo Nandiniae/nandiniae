@@ -1,0 +1,52 @@
+/* ConfirmScreen: the menu backdrop darkens the page, centred title, grey message, two 150 px buttons side by side */
+
+.mc-confirm {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: calc(var(--px) * 8);
+  border: 0;
+  background: transparent;
+  color: var(--mc-white);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.mc-confirm:not([open]) {
+  display: none;
+}
+
+/* the game's in-menu gradient: #C0101010 at the top, #D0101010 at the bottom */
+.mc-confirm::backdrop {
+  background: linear-gradient(rgb(16 16 16 / 0.75), rgb(16 16 16 / 0.82));
+}
+
+.mc-confirm__title {
+  margin: 0 0 calc(var(--px) * 12);
+  font-size: calc(var(--px) * 8);
+  font-weight: 400;
+}
+
+.mc-confirm__text {
+  max-width: calc(var(--px) * 280);
+  margin: 0 0 calc(var(--px) * 20);
+  line-height: calc(var(--px) * 10);
+}
+
+.mc-confirm__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--px) * 4) calc(var(--px) * 10);
+}
+
+.mc-confirm__buttons .mc-button {
+  width: calc(var(--px) * 150);
+}
