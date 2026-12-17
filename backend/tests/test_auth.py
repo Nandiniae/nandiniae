@@ -326,7 +326,7 @@ def test_login_github_redirects_to_github(client):
     query = parse_qs(url.query)
     assert query["client_id"] == ["test-client-id"]
     assert query["redirect_uri"] == ["https://testserver/api/auth/callback"]
-    assert query["scope"] == ["read:user"]
+    assert "scope" not in query  # nur öffentliche Profildaten, keine extra Rechte
     assert query["code_challenge_method"] == ["S256"]
     assert query["state"][0]
 

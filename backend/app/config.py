@@ -14,5 +14,6 @@ oauth.register(
     access_token_url="https://github.com/login/oauth/access_token",
     authorize_url="https://github.com/login/oauth/authorize",
     api_base_url="https://api.github.com/",
-    client_kwargs={"scope": "read:user", "code_challenge_method": "S256"},
+    # kein Scope: GET /user liefert die öffentliche ID auch ohne, mehr braucht der Login nicht
+    client_kwargs={"code_challenge_method": "S256"},
 )

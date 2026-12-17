@@ -52,8 +52,10 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ${PWD}:${PWD}:ro
-      # Nur nötig, wenn die Images privat sind (siehe DEPLOYMENT.md):
-      # - ${HOME}/.docker/config.json:/root/.docker/config.json:ro
+      # Zugangsdaten für die privaten Images aus `docker login ghcr.io` (siehe DEPLOYMENT.md).
+      # Bewusst der ganze Ordner und nicht nur config.json: `docker login` ersetzt die Datei
+      # durch eine neue, und ein Einzeldatei-Mount würde weiter die alte Version zeigen.
+      - ${HOME}/.docker:/root/.docker:ro
     environment:
       UPDATE_INTERVAL: ${UPDATE_INTERVAL:-300}
     entrypoint: ["/bin/sh", "-c"]

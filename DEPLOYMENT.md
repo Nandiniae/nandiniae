@@ -64,12 +64,8 @@ Host-Netz funktioniert nur unter Linux, nicht mit Docker Desktop.
    git push -u origin master
    ```
 2. Die Action **Build & Publish** läuft automatisch, Status unter *Actions*.
-3. Nach dem ersten Lauf liegen die Pakete unter *Profil → Packages*. Sie sind dort
-   zunächst **privat**. Zwei Möglichkeiten:
-   - **Öffentlich machen** (am einfachsten): *Package → Package settings → Change visibility → Public*,
-     für `backend` und `web`. In den Images stecken keine Secrets, nur der Code.
-   - **Privat lassen**: auf dem Server einloggen (siehe Schritt 3) und in
-     `deploy/docker-compose.yml` beim `updater` die Zeile mit `config.json` einkommentieren.
+3. Nach dem ersten Lauf liegen die Pakete `backend` und `web` unter *Profil → Packages*.
+   Bei einem privaten Repo sind sie ebenfalls privat. Wie der Server sie lesen darf, steht in Schritt 3.
 4. Server-Architektur prüfen: Die Action baut standardmäßig für `amd64` **und** `arm64`
    (Raspberry Pi). Brauchst du nur eine, `PLATFORMS` in `.github/workflows/deploy.yml`
    kürzen, dann ist der Build schneller.
@@ -86,25 +82,55 @@ Client-ID und Secret kommen in die `.env` (Schritt 4).
 ### 3. Server vorbereiten
 
 Voraussetzungen: Linux, Docker mit Compose-Plugin, erreichbar wie in
-[Erreichbarkeit über den VPS](#erreichbarkeit-über-den-vps) beschrieben.
+[Erreichbarkeit über den VPS](#erreichbarkeit-über-den-vps) beschrieben. Dein User muss in der
+Gruppe `docker` sein (`sudo usermod -aG docker $USER`, danach neu einloggen), damit `docker` ohne
+`sudo` läuft. Mit `sudo` würde `docker login` die Zugangsdaten bei root ablegen, und die Compose
+fände sie nicht.
 
-Der Ordner kann irgendwo liegen, z. B. im Home-Verzeichnis. Wichtig ist nur, dass `docker compose`
-immer aus diesem Ordner heraus aufgerufen wird. Im Folgenden ist das `~/nandiniae`:
+Der Server bekommt zwei getrennte Zugänge, die beide **nur lesen** dürfen:
+
+| Wofür | Zugang | Darf |
+|---|---|---|
+| Repo-Dateien (`git pull`) | Deploy-Key | nur dieses eine Repo lesen |
+| Container-Images (ghcr.io) | Token mit nur `read:packages` | Images lesen, sonst nichts |
+
+#### 3a. Repo per Deploy-Key klonen
+
+Ein Deploy-Key ist ein SSH-Schlüssel, der an genau ein Repo gebunden ist. Er gibt keinen Zugriff
+auf andere Repos oder deinen Account. Auf dem Server:
 
 ```bash
-mkdir -p ~/nandiniae && cd ~/nandiniae
-```
-
-Ins Verzeichnis gehören nur `docker-compose.yml` und `.env`. Das ganze Repo ist nicht nötig:
-
-```bash
-curl -fsSLO https://raw.githubusercontent.com/<user>/nandiniae/master/deploy/docker-compose.yml
+ssh-keygen -t ed25519 -N "" -C "nandiniae-server" -f ~/.ssh/nandiniae_deploy
 ```
 ```bash
-curl -fsSL -o .env https://raw.githubusercontent.com/<user>/nandiniae/master/deploy/.env.example
+cat ~/.ssh/nandiniae_deploy.pub
 ```
 
-(Bei einem privaten Repo die beiden Dateien per `scp` rüberkopieren.)
+Den öffentlichen Schlüssel auf GitHub eintragen: *Repo → Settings → Deploy keys → Add deploy key*.
+**„Allow write access“ nicht anhaken.**
+
+Damit git diesen Schlüssel nur für dieses Repo verwendet, in `~/.ssh/config` eintragen:
+
+```
+Host github-nandiniae
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/nandiniae_deploy
+    IdentitiesOnly yes
+```
+
+```bash
+git clone git@github-nandiniae:<user>/nandiniae.git ~/nandiniae
+```
+
+Das Repo kann irgendwo liegen, z. B. wie hier im Home-Verzeichnis. Die Installation läuft im
+Unterordner `deploy/`. `.env` und `data/` sind dort per `.gitignore` ausgeschlossen, ein `git pull`
+fasst sie also nie an. **Alle `docker compose`-Befehle immer aus `~/nandiniae/deploy` heraus
+aufrufen**, denn der Updater hängt diesen Ordner unter demselben Pfad ein.
+
+```bash
+cd ~/nandiniae/deploy && cp .env.example .env
+```
 
 Datenordner anlegen. Das Backend läuft als User mit UID 1001 und muss in den DB-Ordner schreiben können:
 
@@ -112,18 +138,38 @@ Datenordner anlegen. Das Backend läuft als User mit UID 1001 und muss in den DB
 mkdir -p data/db data/letsencrypt && sudo chown 1001:1001 data/db
 ```
 
-Nur bei privaten Images: mit einem GitHub-Token (classic, Scope `read:packages`) einloggen:
+#### 3b. Lesezugriff auf die Images
+
+Für die Container-Registry von GitHub (ghcr.io) gehen nur **klassische** Tokens. Fine-grained Tokens
+und Deploy-Keys funktionieren dort nicht. Der kleinste mögliche Umfang ist der Scope `read:packages`.
+
+*GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token*:
+
+- Note: `nandiniae-server`
+- Expiration: nach Geschmack. Läuft das Token ab, kann der Updater keine neuen Images mehr ziehen,
+  die laufenden Container laufen aber weiter.
+- Scopes: **nur `read:packages`**, sonst nichts anhaken
+
+Auf dem Server einloggen, **bevor** du zum ersten Mal `docker compose up` aufrufst:
 
 ```bash
-echo <TOKEN> | docker login ghcr.io -u <github-user> --password-stdin
+read -rs TOKEN && echo "$TOKEN" | docker login ghcr.io -u <github-user> --password-stdin; unset TOKEN
 ```
 
-`docker login` speichert die Zugangsdaten in `~/.docker/config.json`. Der `updater` ist ein eigener
-Container mit einer eigenen Docker-CLI, die als root läuft und daher in `/root/.docker/config.json` sucht.
-Die auskommentierte Zeile in der Compose hängt deine Datei genau dort ein, damit auch der Updater
-private Images ziehen kann. Bei öffentlichen Images ist das nicht nötig.
-Achtung: Steht in der `config.json` ein `credsStore` (passiert auf Desktop-Systemen), liegen die
-Zugangsdaten nicht in der Datei, und das klappt so nicht.
+(`read -rs` liest das Token ein, ohne es anzuzeigen oder in die Shell-History zu schreiben.)
+
+`docker login` legt die Zugangsdaten in `~/.docker/config.json` ab. Der `updater` ist ein eigener
+Container, dessen Docker-CLI als root läuft und deshalb in `/root/.docker/config.json` sucht. Die
+Compose hängt deine Datei genau dort ein (nur lesend). Fehlt die Datei beim ersten `up`, legt Docker
+an ihrer Stelle einen leeren Ordner an. Dann den Ordner löschen und `docker login` wiederholen.
+Steht in der `config.json` ein `credsStore`, liegen die Zugangsdaten nicht in der Datei, und das klappt
+so nicht. Auf einem Server ohne Desktop ist das normalerweise nicht der Fall.
+
+**Einschränkung:** `read:packages` gilt für alle Pakete, die dein Account lesen kann, nicht nur für
+dieses Repo. Solange es nur deine eigenen sind, ist das in der Praxis egal. Wer es noch enger will,
+legt einen zweiten GitHub-Account als Maschinen-Account an (GitHub erlaubt einen pro Person). Den
+lädt man nur bei den beiden Paketen ein (*Package settings → Manage access → Read*) und erstellt das
+Token mit diesem Account. Er sieht dann ausschließlich diese zwei Images.
 
 ### 4. `.env` ausfüllen
 
@@ -146,10 +192,10 @@ falls DNS oder Ports noch nicht stimmen (siehe unten).
 
 ### 5. Starten
 
-**Immer aus `~/nandiniae` heraus**, denn der Updater hängt den aktuellen Ordner unter demselben Pfad ein:
+**Immer aus `~/nandiniae/deploy` heraus**, denn der Updater hängt den aktuellen Ordner unter demselben Pfad ein:
 
 ```bash
-cd ~/nandiniae && docker compose up -d
+cd ~/nandiniae/deploy && docker compose up -d
 ```
 
 ```bash
@@ -283,10 +329,11 @@ Beides sollte `404` von nginx liefern, nicht Timeout oder Connection refused.
 
 ## Alltag
 
-| Was | Befehl (in `~/nandiniae`) |
+| Was | Befehl (in `~/nandiniae/deploy`) |
 |---|---|
 | Neue Version ausrollen | einfach pushen, nach ≤ 5 min ist sie live |
 | Sofort aktualisieren | `docker compose pull && docker compose up -d` |
+| Compose-Datei geändert | `git pull && docker compose up -d` |
 | Logs | `docker compose logs -f backend` / `web` / `updater` |
 | Status | `docker compose ps` |
 | Auf bestimmte Version festnageln | `IMAGE_TAG=<commit-sha>` in `.env`, dann `docker compose up -d` |
@@ -308,7 +355,7 @@ Ohne grüne Tests wird kein Image gebaut.
 
 ### Backups
 
-Die gesamte Installation steckt in `~/nandiniae` (`.env`, `data/db`, `data/letsencrypt`).
+Alles, was nicht im Repo liegt, steckt in `~/nandiniae/deploy`: `.env`, `data/db` und `data/letsencrypt`.
 Für eine konsistente Kopie der SQLite-DB im laufenden Betrieb:
 
 ```bash
@@ -331,8 +378,9 @@ Vor jeder Migration legt das Backend automatisch ein Backup in `data/db/backups/
 - **`permission denied` / `unable to open database file`**: `sudo chown 1001:1001 data/db`
 - **Admin-Login schlägt fehl** (`mismatching_state`): Die Seite muss per HTTPS mit echtem Zertifikat
   laufen, weil das Session-Cookie `Secure` ist. Außerdem muss die Callback-URL der OAuth-App exakt passen.
-- **Updater zieht nichts**: `docker compose logs updater`. Bei privaten Images fehlt meist der Login
-  (Schritt 3) oder die `config.json`-Zeile in der Compose.
+- **Updater zieht nichts / `unauthorized`**: `docker compose logs updater`. Meist ist das Token
+  abgelaufen, oder der Login fehlt. Dann `docker login` wiederholen (Schritt 3b) und
+  `docker compose restart updater`.
 - **WOL kommt nicht an**: Steht der Server im selben LAN? Ist WOL im BIOS/Netzwerkkarte aktiviert?
   Ggf. `WOL_BROADCAST` auf die Subnetz-Broadcast-Adresse setzen.
 
