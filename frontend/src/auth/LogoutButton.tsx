@@ -4,7 +4,7 @@ import { useAuth } from "./authContext"
 
 /*
  * Kleiner Abmelden-Button unten rechts, nur sichtbar wenn jemand eingeloggt ist.
- * Die Event-Seiten brauchen die Ecken selbst; dort sitzt Abmelden im Kopf der Übersicht.
+ * Die Event-Seiten brauchen die Ecken selbst; dort sitzt Abmelden im Kopf der Übersicht und, mit dieser Klasse, unten rechts in der Tabliste.
  */
 export function LogoutButton() {
     const { isLoggedIn, logout, isLoggingOut } = useAuth()

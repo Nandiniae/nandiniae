@@ -41,7 +41,7 @@ async function friendly<T>(promise: Promise<T>, fallback: string): Promise<T> {
 function EventPage() {
     const navigate = useNavigate()
     const queryClient = useQueryClient()
-    const { user, isAdmin } = useAuth()
+    const { user, isAdmin, logout, isLoggingOut } = useAuth()
     const eventId = Number(useParams().eventId)
     const valid = Number.isInteger(eventId)
 
@@ -51,7 +51,7 @@ function EventPage() {
 
     useEscapeTo(() => navigate("/events"))
     const [dirty, setDirty] = useState(false)
-    const { dialog: leaveDialog } = useUnsavedChanges(dirty)
+    const { dialog: leaveDialog, confirmLeave } = useUnsavedChanges(dirty)
 
     const refresh = () =>
         Promise.all([
@@ -131,6 +131,14 @@ function EventPage() {
             onBack={() => navigate("/events")}
             backLabel="Zurück zu deinen Events"
         />
+        {/* unten rechts wie überall sonst; Stil aus auth/LogoutButton.css */}
+        <button
+            className="mc-button mc-button--small mc-text logout-button"
+            disabled={isLoggingOut}
+            onClick={() => confirmLeave(logout)}
+        >
+            Abmelden
+        </button>
         {leaveDialog}
         </>
     )
